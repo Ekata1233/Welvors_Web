@@ -1,0 +1,19 @@
+
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "YOUR_APPLE_TEAM_ID.com.infynod.welvors",
+        "paths": [
+          "/refer/*",
+          "/event/*",
+          "/events/*",
+          "/event-details*",
+          "/invite/*",
+          "/refer-and-earn*"
+        ]
+      }
+    ]
+  }
+}
