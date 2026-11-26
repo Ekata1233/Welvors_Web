@@ -23,10 +23,11 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   const packageName = searchParams.get("package");
   const priceId = searchParams.get("priceId");
-  const returnToWallet = searchParams.get("action") === "add-money";
+  const resumeAddMoney = searchParams.get("action") === "add-money";
+  const returnToWallet = resumeAddMoney || searchParams.get("returnTo") === "wallet";
   const destination = packageName && priceId
     ? `/packages?${new URLSearchParams({ package: packageName, priceId })}`
-    : returnToWallet ? "/wallet?action=add-money" : "/";
+    : resumeAddMoney ? "/wallet?action=add-money" : returnToWallet ? "/wallet" : "/";
   const returnLabel = packageName && priceId ? "packages" : returnToWallet ? "wallet" : null;
 
   const [step, setStep] = useState<LoginStep>("phone");

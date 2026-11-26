@@ -465,6 +465,7 @@ function DemoModal({
 export default function WalletPage() {
   const router = useRouter();
   const resumeAddMoney = useSearchParams().get("action") === "add-money";
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [modalType, setModalType] =
     useState<ModalType>(null);
 
@@ -493,6 +494,26 @@ export default function WalletPage() {
   /*                             FETCH WALLET                                 */
   /* ------------------------------------------------------------------------ */
 
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setAuthenticated(isAuthenticated());
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authenticated !== false) return;
+
+    const loginUrl = resumeAddMoney ? "/login?action=add-money" : "/login?returnTo=wallet";
+    const timer = setTimeout(() => router.replace(loginUrl), 1000);
+
+    return () => clearTimeout(timer);
+  }, [authenticated, resumeAddMoney, router]);
+
   const fetchWallet = useCallback(
     async (selectedFilter: WalletFilter = "ALL") => {
       const token = getToken();
@@ -511,6 +532,8 @@ export default function WalletPage() {
   /* ------------------------------------------------------------------------ */
 
   useEffect(() => {
+    if (!authenticated) return;
+
     let active = true;
 
     const loadWallet = async () => {
@@ -541,7 +564,7 @@ export default function WalletPage() {
     return () => {
       active = false;
     };
-  }, [fetchWallet]);
+  }, [authenticated, fetchWallet]);
 
   /* ------------------------------------------------------------------------ */
   /*                          TRANSACTION FILTER                              */
@@ -616,6 +639,21 @@ export default function WalletPage() {
     setUnavailableTitle(null);
     if (resumeAddMoney) router.replace("/wallet", { scroll: false });
   };
+
+  if (authenticated === null) return null;
+
+  if (!authenticated) {
+    return (
+      <main className="min-h-screen bg-[#f8f5f2]">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-5">
+          <div role="alert" className="rounded-2xl bg-white px-8 py-6 text-center shadow-xl">
+            <p className="text-lg font-bold text-[#302929]">Please log in first</p>
+            <p className="mt-1 text-sm text-[#6f6763]">Redirecting to the login page…</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#f8f5f2] text-[#302929]">
