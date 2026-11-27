@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Heart, CalendarDays } from "lucide-react";
-import EventComingSoonButton from "./EventComingSoonButton";
+import Link from "next/link";
 
 import type { NearbyEvent } from "../types/event.types";
 
@@ -194,12 +194,13 @@ export default function EventCard({
           </div>
 
           {/* Book Button */}
-          <EventComingSoonButton
-            title={event.title}
+          <Link
+            href={`/events/${encodeURIComponent(event.id)}`}
+            aria-label={`View ${event.title}`}
             className="inline-flex h-[36px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-linear-to-r from-[#EE4D78] to-[#C8325B] px-4 text-[14px] font-bold whitespace-nowrap text-white after:absolute after:inset-0 after:z-10"
           >
             Book →
-          </EventComingSoonButton>
+          </Link>
 
         </div>
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Heart } from "lucide-react";
-import EventComingSoonButton from "./EventComingSoonButton";
+import Link from "next/link";
 
 import type { TrendingEvent } from "../types/event.types";
 
@@ -31,8 +31,9 @@ export default function TrendingEventCard({
       {/* Gradient Overlay */}
       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#150F11] via-black/20 via-40% to-transparent" />
 
-      <EventComingSoonButton
-        title={event.title}
+      <Link
+        href={`/events/${encodeURIComponent(event.id)}`}
+        aria-label={`View ${event.title}`}
         className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
       />
 
