@@ -1,22 +1,23 @@
-"use client";
-
-import { useState } from "react";
 
 import {
+  ShieldCheck,
   Siren,
   MapPin,
   Flag,
   Headset,
-  ShieldCheck,
-  X,
 } from "lucide-react";
 
-
-
 import type {
-  EventSafetyAction,
+  EventSectionProps,
 } from "../types/event-details.types";
-import { EVENT_SAFETY_ITEMS } from "../constants/event-details.constants";
+
+import {
+  mapEventSafetyData,
+} from "../utils/event-details.mapper";
+
+// ======================================================
+// STATIC SAFETY ACTIONS
+// ======================================================
 
 const SAFETY_ACTIONS = [
   {
@@ -41,32 +42,20 @@ const SAFETY_ACTIONS = [
   },
 ] as const;
 
-const ACTION_DETAILS = {
-  SOS: {
-    title: "Emergency assistance",
-    description:
-      "If you are in immediate danger, contact emergency services.",
-  },
-  SHARE_LOCATION: {
-    title: "Share live location",
-    description:
-      "Live location sharing will be available through the Welvors app when integrated.",
-  },
-  REPORT: {
-    title: "Report an issue",
-    description:
-      "Event reporting is not yet available on this website.",
-  },
-  SUPPORT: {
-    title: "Event support",
-    description:
-      "Event support will be available once the support service is integrated.",
-  },
-};
+// ======================================================
+// EVENT SAFETY COMPONENT
+// ======================================================
 
-export default function EventSafety() {
-  const [activeAction, setActiveAction] =
-    useState<EventSafetyAction | null>(null);
+export default function EventSafety({
+  event,
+}: EventSectionProps) {
+
+  // ================= DYNAMIC SAFETY DATA =================
+
+  const {
+    items,
+    totalMeasures,
+  } = mapEventSafetyData(event);
 
   return (
     <section className="w-full min-w-0">
@@ -74,152 +63,156 @@ export default function EventSafety() {
       {/* ================= SECTION HEADING ================= */}
 
       <h2 className="mb-[14px] text-[20px] leading-[26px] font-bold text-[#202020]">
+
         Your Safety Matters 🛡️
+
       </h2>
 
-      {/* ================= SAFETY INFORMATION CARDS ================= */}
+      {/* ================= MAIN SAFETY CARD ================= */}
 
-      <div className="grid grid-cols-2 gap-[10px]">
+      <div className="rounded-[22px] border border-[#EAE6E2] bg-white p-[14px] shadow-[0_3px_12px_rgba(0,0,0,0.04)] sm:p-4">
 
-        {EVENT_SAFETY_ITEMS.map((item) => (
-          <article
-            key={item.id}
-            className="flex min-h-[74px] min-w-0 items-center gap-3 rounded-[18px] border border-[#EAE6E2] bg-white p-3 shadow-[0_3px_10px_rgba(0,0,0,0.04)] transition-all duration-300 hover:border-[#F5CBD6] hover:bg-[#FDE4E9]"
-          >
+        {items.length > 0 && (
+          <>
 
-            {/* Safety Icon */}
+            {/* ================= SAFETY HEADER ================= */}
 
-            <div
-              style={{
-                backgroundColor: item.background,
-              }}
-              className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[12px] text-[20px]"
-            >
-              {item.icon}
+            <div className="mb-[14px] flex items-center justify-between gap-3">
+
+              <div className="min-w-0 flex-1">
+
+                <h3 className="text-[15px] leading-[21px] font-bold text-[#202020] sm:text-[16px]">
+
+                  Safety measures
+
+                </h3>
+
+                <p className="mt-[3px] text-[12px] leading-[18px] text-[#908B85] sm:text-[13px]">
+
+                  Safety arrangements listed by your event organiser.
+
+                </p>
+
+              </div>
+
+              {/* Dynamic Safety Count */}
+
+              <span className="shrink-0 rounded-full bg-[#EAF7EF] px-[10px] py-[5px] text-[11px] font-semibold whitespace-nowrap text-[#287448] sm:text-[12px]">
+
+                {totalMeasures}{" "}
+
+                {totalMeasures === 1
+                  ? "measure"
+                  : "measures"}
+
+              </span>
+
             </div>
 
-            {/* Safety Details */}
+            {/* ================= DYNAMIC SAFETY GRID ================= */}
 
-            <div className="min-w-0 flex-1">
+            <div className="grid grid-cols-2 gap-[8px] sm:gap-[10px]">
 
-              <h3 className="text-[12px] leading-[17px] font-bold text-[#202020] sm:text-[14px] sm:leading-[20px]">
-                {item.title}
-              </h3>
+              {items.map((item) => (
+                <article
+                  key={item.id}
+                  className="group flex min-h-[52px] min-w-0 items-center gap-[10px] rounded-[13px] border border-[#E2EBE4] bg-[#F4F8F5] px-3 py-[10px] transition-all duration-300 hover:border-[#B9D9C4] hover:bg-[#EAF7EF] sm:min-h-[56px] sm:px-[14px]"
+                >
 
-              <p className="mt-[3px] text-[11px] leading-[15px] text-[#908B85] sm:text-[12px] sm:leading-[17px]">
-                {item.description}
-              </p>
+                  {/* Common Safety Icon */}
+
+                  <ShieldCheck
+                    size={20}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                    className="shrink-0 text-[#228B54] transition-transform duration-300 group-hover:scale-110"
+                  />
+
+                  {/* Dynamic Safety Title */}
+
+                  <h4 className="min-w-0 flex-1 break-words text-[12px] leading-[17px] font-semibold text-[#365344] sm:text-[13px] sm:leading-[19px]">
+
+                    {item.title}
+
+                  </h4>
+
+                </article>
+              ))}
 
             </div>
 
-          </article>
-        ))}
+          </>
+        )}
+
+        {/* ================= SAFETY INFORMATION BANNER ================= */}
+
+        <div
+          className={`flex items-center gap-[9px] rounded-[14px] border border-[#CFE8D7] bg-[#EAF7EF] px-3 py-[11px] ${
+            items.length > 0 ? "mt-[14px]" : ""
+          }`}
+        >
+
+          <ShieldCheck
+            size={19}
+            strokeWidth={2}
+            aria-hidden="true"
+            className="shrink-0 text-[#228B54]"
+          />
+
+          <p className="text-[12px] leading-[18px] font-medium text-[#287448] sm:text-[13px]">
+
+            Respect, consent, and personal boundaries
+            are important at every event.
+
+          </p>
+
+        </div>
 
       </div>
 
-      {/* ================= SAFETY INFORMATION BANNER ================= */}
-
-      <div className="mt-3 flex items-center gap-[9px] rounded-[14px] border border-[#CFE8D7] bg-[#EAF7EF] px-3 py-[11px]">
-
-        <ShieldCheck
-          size={19}
-          strokeWidth={2}
-          className="shrink-0 text-[#228B54]"
-        />
-
-        <p className="text-[12px] leading-[18px] font-medium text-[#287448] sm:text-[13px]">
-          Respect, consent, and personal boundaries are
-          important at every event.
-        </p>
-
-      </div>
-
-      {/* ================= SAFETY ACTION BUTTONS ================= */}
+      {/* ================= STATIC SAFETY ACTIONS ================= */}
 
       <div className="mt-3 grid grid-cols-2 gap-[10px] sm:grid-cols-4">
 
         {SAFETY_ACTIONS.map((action) => {
+
           const Icon = action.icon;
 
-          const isSOS = action.id === "SOS";
+          const isSOS =
+            action.id === "SOS";
 
           return (
-            <button
+            <div
               key={action.id}
-              type="button"
-              onClick={() =>
-                setActiveAction(action.id)
-              }
-              aria-expanded={activeAction === action.id}
-              className={`group flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-[6px] rounded-[16px] border bg-white px-2 py-3 transition-all duration-300 hover:border-[#F5B8CA] hover:bg-[#FDE4E9] ${
+              className={`group flex min-h-[74px] flex-col items-center justify-center gap-[7px] rounded-[16px] border bg-white px-2 py-3 transition-all duration-300 hover:border-[#F5B8CA] hover:bg-[#FDE4E9] ${
                 isSOS
                   ? "border-[#F4CDD5] text-[#E94D65]"
                   : "border-[#EAE6E2] text-[#202020]"
               }`}
             >
 
+              {/* Action Icon */}
+
               <Icon
-                size={21}
+                size={22}
                 strokeWidth={1.9}
+                aria-hidden="true"
                 className="transition-transform duration-300 group-hover:scale-110"
               />
 
-              <span className="text-center text-[12px] leading-[16px] font-bold">
+              {/* Action Title */}
+
+              <span className="text-center text-[12px] leading-[16px] font-bold sm:text-[13px]">
+
                 {action.title}
+
               </span>
 
-            </button>
+            </div>
           );
         })}
 
       </div>
-
-      {/* ================= ACTION INFORMATION ================= */}
-
-      {activeAction && (
-        <div
-          aria-live="polite"
-          className="mt-3 rounded-[18px] border border-[#EAE6E2] bg-white p-4 shadow-sm"
-        >
-
-          <div className="flex items-start justify-between gap-3">
-
-            <div className="min-w-0 flex-1">
-
-              <h3 className="text-[15px] font-bold text-[#202020]">
-                {ACTION_DETAILS[activeAction].title}
-              </h3>
-
-              <p className="mt-1 text-[13px] leading-[19px] text-[#908B85]">
-                {ACTION_DETAILS[activeAction].description}
-              </p>
-
-            </div>
-
-            <button
-              type="button"
-              aria-label="Close information"
-              onClick={() => setActiveAction(null)}
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F4F1ED] transition-colors hover:bg-[#FDE4E9]"
-            >
-              <X size={16} />
-            </button>
-
-          </div>
-
-          {/* Emergency Call Button */}
-
-          {activeAction === "SOS" && (
-            <a
-              href="tel:112"
-              className="mt-3 flex min-h-[42px] w-full items-center justify-center rounded-[12px] bg-[#E94D65] text-[13px] font-bold text-white transition-colors hover:bg-[#CA3650]"
-            >
-              Call Emergency Services — 112
-            </a>
-          )}
-
-        </div>
-      )}
 
     </section>
   );

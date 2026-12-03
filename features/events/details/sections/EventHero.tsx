@@ -13,10 +13,9 @@ import {
   Copy,
 } from "lucide-react";
 
-import type { EventDetails } from "../types/event-details.types";
-
+import type { EventHeroData } from "../types/event-details.types";
 type EventHeroProps = {
-  event: EventDetails;
+  event: EventHeroData;
 };
 
 export default function EventHero({
@@ -300,9 +299,30 @@ export default function EventHero({
 
           {/* Category Badge */}
 
-          <span className="inline-flex h-[29px] items-center rounded-full border border-white/25 bg-white/20 px-3 text-[12px] leading-none font-bold backdrop-blur-[6px]">
-            {event.category}
-          </span>
+     {/* ================= CATEGORY BADGE ================= */}
+
+{event.category && (
+  <span className="inline-flex min-h-[29px] items-center gap-1.5 rounded-full border border-white/25 bg-white/20 px-3 py-1 text-[12px] leading-none font-bold text-white backdrop-blur-[6px]">
+
+    {/* Dynamic Category Icon */}
+
+    {event.categoryIcon && (
+      <span
+        aria-hidden="true"
+        className="shrink-0 text-[14px]"
+      >
+        {event.categoryIcon}
+      </span>
+    )}
+
+    {/* Dynamic Category Name */}
+
+    <span>
+      {event.category}
+    </span>
+
+  </span>
+)}
 
           {/* Event Title */}
 

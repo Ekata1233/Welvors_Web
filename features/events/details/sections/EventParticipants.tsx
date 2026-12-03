@@ -1,32 +1,234 @@
+
 "use client";
 
 import { useState } from "react";
 import { Check, UserRound } from "lucide-react";
 
-import {
-  EVENT_PARTICIPANTS,
-  EVENT_SEAT_AVAILABILITY,
-} from "../constants/event-participants.constants";
+import type {
+  EventSectionProps,
+  EventJoiningUser,
+  EventBookingTicketType,
+} from "../types/event-details.types";
 
-type ViewingGender = "WOMEN" | "MEN";
+// ======================================================
+// TICKET CATEGORY STYLES
+// ======================================================
 
-export default function EventParticipants() {
-  const [viewingAs, setViewingAs] =
-    useState<ViewingGender>("WOMEN");
+const TICKET_CATEGORY_STYLES: Record<
+  EventBookingTicketType,
+  {
+    icon: string;
+    background: string;
+    label: string;
+  }
+> = {
+  WOMEN: {
+    icon: "👩",
+    background: "bg-[#FDE5EC]",
+    label: "Women",
+  },
 
-  const participants = EVENT_PARTICIPANTS;
+  MEN: {
+    icon: "👨",
+    background: "bg-[#E7EEFF]",
+    label: "Men",
+  },
 
-  const seatAvailability = EVENT_SEAT_AVAILABILITY;
+  OTHER: {
+    icon: "👤",
+    background: "bg-[#F0E8FC]",
+    label: "Other",
+  },
 
-  const totalGoing = seatAvailability.reduce(
-    (total, seat) => total + seat.bookedSeats,
-    0
+  COUPLE: {
+    icon: "💑",
+    background: "bg-[#FCE5ED]",
+    label: "Couples",
+  },
+};
+
+// ======================================================
+// PARTICIPANT AVATAR
+// ======================================================
+
+function ParticipantAvatar({
+  participant,
+}: {
+  participant: EventJoiningUser;
+}) {
+  const [failedImage, setFailedImage] =
+    useState<string | null>(null);
+
+  const participantName =
+    participant.fullName?.trim() || "Participant";
+
+  const hasPhoto =
+    Boolean(participant.photoUrl) &&
+    failedImage !== participant.photoUrl;
+
+  return (
+    <div
+      className="relative shrink-0"
+      title={participantName}
+    >
+
+      {/* ================= PROFILE IMAGE ================= */}
+
+      <div className="relative flex h-[44px] w-[44px] items-center justify-center overflow-hidden rounded-full border border-[#F3B7C7] bg-[#F4F1ED] p-[2px]">
+
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+
+          {hasPhoto && participant.photoUrl ? (
+            <img
+              src={participant.photoUrl}
+              alt={participantName}
+              loading="lazy"
+              onError={() =>
+                setFailedImage(participant.photoUrl)
+              }
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <UserRound
+              size={22}
+              className="text-[#B0AAA5]"
+            />
+          )}
+
+        </div>
+
+      </div>
+
+      {/* ================= VERIFICATION BADGE ================= */}
+
+      {participant.isGovernmentIdVerified && (
+        <div
+          title="Government ID verified"
+          aria-label="Government ID verified"
+          className="absolute right-0 bottom-0 z-10 flex h-[14px] w-[14px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#338AFF]"
+        >
+
+          <Check
+            size={9}
+            strokeWidth={3}
+            className="text-white"
+          />
+
+        </div>
+      )}
+
+    </div>
   );
+}
+
+// ======================================================
+// MAIN EVENT PARTICIPANTS COMPONENT
+// ======================================================
+
+export default function EventParticipants({
+  event,
+}: EventSectionProps) {
+
+  // ====================================================
+  // STEP 1 - GET API DATA
+  // ====================================================
+
+  const bookingSummary = event.bookingSummary;
+
+  const whosJoining = event.whosJoining;
+
+  // ====================================================
+  // STEP 2 - GET DYNAMIC PARTICIPANTS
+  // ====================================================
+
+  const participants = Array.from(
+    new Map(
+      (whosJoining?.users ?? []).map((user) => [
+        user.userId,
+        user,
+      ]),
+    ).values(),
+  );
+
+  // ====================================================
+  // STEP 3 - TOTAL BOOKED USERS
+  // ====================================================
+
+  const totalGoing =
+    whosJoining?.totalBookedUsers ??
+    bookingSummary?.totalBookedUsers ??
+    participants.length;
+
+  // ====================================================
+  // STEP 4 - VISIBLE PARTICIPANTS
+  // ====================================================
+
+  const visibleParticipants =
+    participants.slice(0, 12);
 
   const remainingParticipants = Math.max(
     0,
-    totalGoing - participants.length
+    totalGoing - visibleParticipants.length,
   );
+
+  // ====================================================
+  // STEP 5 - FILTER ALLOWED TICKET CATEGORIES
+  //
+  // HIDE:
+  // - NULL CAPACITY
+  // - ZERO CAPACITY
+  // - NOT ALLOWED TICKET TYPE
+  //
+  // SHOW:
+  // - MEN
+  // - WOMEN
+  // - OTHER
+  // - COUPLE
+  // ====================================================
+
+  const seatAvailability = (
+    bookingSummary?.ticketAvailability ?? []
+  ).filter(
+    (seat) =>
+      seat.isAllowed === true &&
+      seat.capacity != null &&
+      seat.capacity > 0 &&
+      seat.status !== "NOT_ALLOWED",
+  );
+
+  // ====================================================
+  // STEP 6 - BOOKING STATUS
+  // ====================================================
+
+  const isBookingOpen =
+    bookingSummary?.isBookingOpen ?? false;
+
+  // ====================================================
+  // STEP 7 - VERIFICATION STATUS
+  // ====================================================
+
+  const hasVerifiedParticipants =
+    visibleParticipants.some(
+      (participant) =>
+        participant.isGovernmentIdVerified,
+    );
+
+  // ====================================================
+  // STEP 8 - SECTION VISIBILITY
+  // ====================================================
+
+  const hasParticipants =
+    visibleParticipants.length > 0 ||
+    remainingParticipants > 0;
+
+  const hasSeatAvailability =
+    seatAvailability.length > 0;
+
+  // Hide entire section when no data exists.
+
+  if (!hasParticipants && !hasSeatAvailability) {
+    return null;
+  }
 
   return (
     <section className="w-full min-w-0">
@@ -36,254 +238,298 @@ export default function EventParticipants() {
       <div className="mb-[14px]">
 
         <h2 className="text-[20px] leading-[26px] font-bold text-[#202020]">
+
           Who&apos;s Joining? 👀
+
         </h2>
 
-        <p className="mt-1 text-[13px] leading-[18px] text-[#908B85]">
-          All ID-verified · 🔒 = profile hidden until the event
-        </p>
+        {/* DYNAMIC PARTICIPANT COUNT */}
+
+        {totalGoing > 0 && (
+          <p className="mt-1 text-[13px] leading-[18px] text-[#908B85]">
+
+            {totalGoing}{" "}
+
+            {totalGoing === 1
+              ? "person"
+              : "people"}{" "}
+
+            joining
+
+            {hasVerifiedParticipants &&
+              " · Blue check = ID verified"}
+
+          </p>
+        )}
 
       </div>
 
       {/* ================= PARTICIPANT AVATARS ================= */}
 
-      <div className="flex w-full flex-wrap items-center gap-[5px]">
+      {hasParticipants && (
+        <div className="flex w-full flex-wrap items-center gap-[5px]">
 
-        {participants.map((participant) => (
-          <div
-            key={participant.id}
-            className="relative shrink-0"
-          >
+          {visibleParticipants.map((participant) => (
+            <ParticipantAvatar
+              key={participant.userId}
+              participant={participant}
+            />
+          ))}
 
-            {/* Profile Image */}
+          {/* ================= REMAINING PARTICIPANTS ================= */}
 
-            <div className="relative flex h-[44px] w-[44px] items-center justify-center overflow-hidden rounded-full border border-[#F3B7C7] bg-[#F4F1ED] p-[2px]">
+          {remainingParticipants > 0 && (
+            <div className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-[#F3B7C7] bg-white p-[2px]">
 
-              <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-linear-to-br from-[#EE5A82] to-[#C5345D] text-[13px] font-bold text-white">
 
-                {participant.profilePhoto ? (
-                  <img
-                    src={participant.profilePhoto}
-                    alt={
-                      participant.isHidden
-                        ? "Private participant"
-                        : participant.name
-                    }
-                    loading="lazy"
-                    className={`h-full w-full object-cover ${
-                      participant.isHidden
-                        ? "scale-125 blur-[7px]"
-                        : ""
-                    }`}
-                  />
-                ) : (
-                  <UserRound
-                    size={22}
-                    className="text-[#B0AAA5]"
-                  />
-                )}
-
-                {/* Hidden Profile Overlay */}
-
-                {participant.isHidden && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-
-                    <span className="text-[13px]">
-                      🔒
-                    </span>
-
-                  </div>
-                )}
+                +{remainingParticipants}
 
               </div>
 
             </div>
+          )}
 
-            {/* Blue Verification Badge */}
-
-            {participant.isVerified && (
-              <div className="absolute right-0 bottom-0 z-10 flex h-[14px] w-[14px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#338AFF]">
-
-                <Check
-                  size={9}
-                  strokeWidth={3}
-                  className="text-white"
-                />
-
-              </div>
-            )}
-
-          </div>
-        ))}
-
-        {/* Remaining Participants */}
-
-        {remainingParticipants > 0 && (
-          <div className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-[#F3B7C7] bg-white p-[2px]">
-
-            <div className="flex h-full w-full items-center justify-center rounded-full bg-linear-to-br from-[#EE5A82] to-[#C5345D] text-[13px] font-bold text-white">
-
-              +{remainingParticipants}
-
-            </div>
-
-          </div>
-        )}
-
-      </div>
+        </div>
+      )}
 
       {/* ================= SEAT AVAILABILITY CARD ================= */}
 
-      <div className="mt-4 rounded-[28px] border border-[#EAE6E2] bg-white p-[18px] shadow-[0_5px_18px_rgba(0,0,0,0.05),0_2px_4px_rgba(0,0,0,0.03)]">
+      {hasSeatAvailability && (
+        <div className="mt-4 rounded-[28px] border border-[#EAE6E2] bg-white p-[18px] shadow-[0_5px_18px_rgba(0,0,0,0.05),0_2px_4px_rgba(0,0,0,0.03)]">
 
-        {/* Gender Selection */}
+          {/* ================= CARD HEADING ================= */}
 
-        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
 
-          <span className="text-[12px] font-semibold text-[#908B85] sm:text-[13px]">
-            Demo · viewing as
-          </span>
+            <span className="text-[12px] font-semibold text-[#908B85] sm:text-[13px]">
 
-          <div className="flex shrink-0 items-center gap-1">
+              Seat availability
 
-            {/* Woman Button */}
+            </span>
 
-            <button
-              type="button"
-              aria-pressed={viewingAs === "WOMEN"}
-              onClick={() => setViewingAs("WOMEN")}
-              className={`flex cursor-pointer items-center gap-1 rounded-full px-3 py-[7px] text-[12px] font-bold transition-all duration-200 ${
-                viewingAs === "WOMEN"
-                  ? "bg-white text-[#202020] shadow-[0_2px_8px_rgba(0,0,0,0.10)]"
-                  : "text-[#908B85]"
-              }`}
-            >
-              <span>👩</span>
-              Woman
-            </button>
+            {/* TOTAL AVAILABLE SEATS */}
 
-            {/* Man Button */}
+            {bookingSummary?.totalAvailableSeats != null &&
+              isBookingOpen && (
+                <span className="text-[12px] font-bold text-[#202020]">
 
-            <button
-              type="button"
-              aria-pressed={viewingAs === "MEN"}
-              onClick={() => setViewingAs("MEN")}
-              className={`flex cursor-pointer items-center gap-1 rounded-full px-3 py-[7px] text-[12px] font-bold transition-all duration-200 ${
-                viewingAs === "MEN"
-                  ? "bg-white text-[#202020] shadow-[0_2px_8px_rgba(0,0,0,0.10)]"
-                  : "text-[#908B85]"
-              }`}
-            >
-              <span>👨</span>
-              Man
-            </button>
+                  {bookingSummary.totalAvailableSeats}{" "}
+
+                  {bookingSummary.totalAvailableSeats === 1
+                    ? "seat"
+                    : "seats"}{" "}
+
+                  available
+
+                </span>
+              )}
+
+            {/* BOOKING CLOSED */}
+
+            {!isBookingOpen && (
+              <span className="rounded-full bg-[#F1EFEC] px-[10px] py-[5px] text-[11px] font-bold text-[#908B85]">
+
+                Booking closed
+
+              </span>
+            )}
 
           </div>
 
-        </div>
+          {/* ================= TICKET CATEGORY SEATS ================= */}
 
-        {/* ================= GENDER-WISE SEATS ================= */}
+          <div className="space-y-3">
 
-        <div className="space-y-3">
+            {seatAvailability.map((seat) => {
 
-          {seatAvailability.map((seat) => {
-            const isWomen = seat.gender === "WOMEN";
+              // ========================================
+              // CATEGORY STYLE
+              // ========================================
 
-            const seatsLeft = Math.max(
-              0,
-              seat.totalSeats - seat.bookedSeats
-            );
+              const categoryStyle =
+                TICKET_CATEGORY_STYLES[
+                  seat.ticketType
+                ] ??
+                TICKET_CATEGORY_STYLES.OTHER;
 
-            const isFull = seatsLeft === 0;
+              // ========================================
+              // AVAILABLE SEATS
+              // ========================================
 
-            return (
-              <div
-                key={seat.gender}
-                className="flex min-h-[36px] items-center justify-between gap-2"
-              >
+              const seatsLeft = Math.max(
+                0,
+                seat.availableSeats ??
+                  seat.remainingSeats ??
+                  0,
+              );
 
-                {/* Left Side */}
+              // ========================================
+              // AVAILABLE TICKETS
+              // ========================================
 
-                <div className="flex min-w-0 items-center gap-3">
+              const ticketsLeft = Math.max(
+                0,
+                seat.availableTickets ??
+                  seat.remainingTickets ??
+                  0,
+              );
 
-                  {/* Gender Icon */}
+              // ========================================
+              // TICKET CATEGORY STATUS
+              // ========================================
 
-                  <div
-                    className={`flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[12px] text-[18px] ${
-                      isWomen
-                        ? "bg-[#FDE5EC]"
-                        : "bg-[#E7EEFF]"
-                    }`}
-                  >
-                    {isWomen ? "👩" : "👨"}
+              const isCouple =
+                seat.ticketType === "COUPLE";
+
+              const isClosed =
+                !isBookingOpen ||
+                seat.status === "CLOSED" ||
+                seat.status === "BOOKING_CLOSED";
+
+              const isFull =
+                seatsLeft === 0 ||
+                ticketsLeft === 0 ||
+                seat.status === "FULL" ||
+                seat.status === "SOLD_OUT";
+
+              const canJoinWaitlist =
+                !isClosed &&
+                seat.isWaitlistEnabled &&
+                seat.canJoinWaitlist;
+
+              // ========================================
+              // DYNAMIC STATUS BADGE
+              // ========================================
+
+              const statusLabel = isClosed
+                ? "Closed"
+                : canJoinWaitlist
+                  ? "Waitlist"
+                  : isFull
+                    ? "Full"
+                    : "Open";
+
+              const statusClass = isClosed
+                ? "bg-[#F1EFEC] text-[#908B85]"
+                : isFull || canJoinWaitlist
+                  ? "bg-[#FFF0DC] text-[#B9610B]"
+                  : "bg-[#E5F6EE] text-[#148344]";
+
+              // ========================================
+              // DYNAMIC AVAILABILITY LABEL
+              // ========================================
+
+              const availabilityLabel = isClosed
+                ? "Booking closed"
+                : isFull
+                  ? seat.waitlistCount > 0
+                    ? `${seat.waitlistCount} on waitlist`
+                    : "No seats left"
+                  : seat.availabilityLabel ||
+                    (
+                      isCouple
+                        ? `${ticketsLeft} ${
+                            ticketsLeft === 1
+                              ? "couple"
+                              : "couples"
+                          } left`
+                        : `${seatsLeft} ${
+                            seatsLeft === 1
+                              ? "seat"
+                              : "seats"
+                          } left`
+                    );
+
+              return (
+                <div
+                  key={seat.ticketType}
+                  className="flex min-h-[36px] min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-2"
+                >
+
+                  {/* ================= LEFT SIDE ================= */}
+
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+
+                    {/* DYNAMIC CATEGORY ICON */}
+
+                    <div
+                      className={`flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[12px] text-[18px] ${categoryStyle.background}`}
+                    >
+
+                      {seat.icon ||
+                        categoryStyle.icon}
+
+                    </div>
+
+                    {/* CATEGORY NAME & BOOKED SEATS */}
+
+                    <span className="text-[12px] font-bold text-[#202020] sm:text-[14px]">
+
+                      {seat.label ||
+                        categoryStyle.label}
+
+                      {" · "}
+
+                      {seat.displayLabel ||
+                        `${seat.bookedTickets ?? 0}/${seat.capacity}`}
+
+                    </span>
+
                   </div>
 
-                  {/* Booked Seats */}
+                  {/* ================= RIGHT SIDE ================= */}
 
-                  <span className="text-[12px] font-bold whitespace-nowrap text-[#202020] sm:text-[14px]">
+                  <div className="flex shrink-0 items-center gap-2 sm:gap-3">
 
-                    {isWomen ? "Women" : "Men"} ·{" "}
-                    {seat.bookedSeats}/{seat.totalSeats}
+                    {/* DYNAMIC SEAT STATUS */}
 
-                  </span>
+                    <span className="text-[12px] font-semibold whitespace-nowrap text-[#202020] sm:text-[13px]">
 
-                </div>
+                      {availabilityLabel}
 
-                {/* Right Side */}
+                    </span>
 
-                <div className="flex shrink-0 items-center gap-3">
+                    {/* DYNAMIC STATUS BADGE */}
 
-                  {/* Seat Status */}
+                    <span
+                      className={`rounded-full px-[10px] py-[5px] text-[11px] leading-[15px] font-bold ${statusClass}`}
+                    >
 
-                  <span className="text-[12px] font-semibold whitespace-nowrap text-[#202020] sm:text-[13px]">
+                      {statusLabel}
 
-                    {isFull
-                      ? `${seat.waitlistCount} on waitlist`
-                      : `${seatsLeft} ${
-                          seatsLeft === 1 ? "seat" : "seats"
-                        } left`}
+                    </span>
 
-                  </span>
-
-                  {/* Status Badge */}
-
-                  <span
-                    className={`rounded-full px-[10px] py-[5px] text-[11px] leading-[15px] font-bold ${
-                      isFull
-                        ? "bg-[#FFF0DC] text-[#B9610B]"
-                        : "bg-[#E5F6EE] text-[#148344]"
-                    }`}
-                  >
-                    {isFull ? "Full" : "Open"}
-                  </span>
+                  </div>
 
                 </div>
+              );
+            })}
 
-              </div>
-            );
-          })}
+          </div>
+
+          {/* ================= GENDER BALANCE INFORMATION ================= */}
+
+          {bookingSummary?.balanceNote?.trim() && (
+            <div className="mt-3 flex items-center gap-2 rounded-[15px] border border-[#F8D9AD] bg-[#FDF7EB] px-3 py-[10px]">
+
+              <span className="shrink-0 text-[14px]">
+
+                ⚖️
+
+              </span>
+
+              <p className="text-[12px] leading-[18px] text-[#383431] sm:text-[13px]">
+
+                {bookingSummary.balanceNote}
+
+              </p>
+
+            </div>
+          )}
 
         </div>
-
-        {/* ================= GENDER BALANCE INFORMATION ================= */}
-
-        <div className="mt-3 flex items-center gap-2 rounded-[15px] border border-[#F8D9AD] bg-[#FDF7EB] px-3 py-[10px]">
-
-          <span className="shrink-0 text-[14px]">
-            ⚖️
-          </span>
-
-          <p className="text-[12px] leading-[18px] text-[#383431] sm:text-[13px]">
-
-            Seats are capped by gender so every event stays
-            balanced. When one side is full, you join the
-            waitlist — never a lopsided room.
-
-          </p>
-
-        </div>
-
-      </div>
+      )}
 
     </section>
   );

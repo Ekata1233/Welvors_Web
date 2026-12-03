@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -17,20 +18,28 @@ export default function TrendingEventCard({
     event.isFavourite ?? false
   );
 
+  const hasDiscount =
+    event.price !== null &&
+    event.originalPrice !== null &&
+    event.originalPrice > event.price;
+
   return (
     <article className="group relative aspect-[5/6] w-full min-w-0 overflow-hidden rounded-[24px] bg-[#202020] shadow-[0_12px_30px_rgba(0,0,0,0.10)] xl:aspect-square xl:rounded-[32px]">
 
       {/* Background Image */}
-      <img
-        src={event.image}
-        alt={event.title}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-      />
+      {event.image && (
+        <img
+          src={event.image}
+          alt={event.title}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      )}
 
       {/* Gradient Overlay */}
       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#150F11] via-black/20 via-40% to-transparent" />
 
+      {/* Event Details Link */}
       <Link
         href={`/events/${encodeURIComponent(event.id)}`}
         aria-label={`View ${event.title}`}
@@ -52,7 +61,8 @@ export default function TrendingEventCard({
           </span>
 
           <span>
-            {event.time} · {event.duration}
+            {event.time}
+            {event.duration && ` · ${event.duration}`}
           </span>
 
         </div>
@@ -110,35 +120,50 @@ export default function TrendingEventCard({
         {/* Price and Availability */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-1 gap-y-2 xl:mt-[18px] xl:gap-2">
 
-          {/* Price Section */}
-          <div className="flex items-center gap-[5px] xl:gap-[7px]">
+          {/* Women Price Section */}
+          <div>
 
-            {/* Discounted Price */}
-            <span className="text-[18px] leading-none font-bold whitespace-nowrap xl:text-[23px]">
-              ₹{event.price.toLocaleString("en-IN")}
-            </span>
+            <p className="mb-1 text-[10px] text-white/70">
+              Women&apos;s price
+            </p>
 
-            {/* Original Price */}
-            {event.originalPrice > event.price && (
-              <span className="text-[11px] font-semibold whitespace-nowrap text-white/65 line-through xl:text-[14px]">
-                ₹{event.originalPrice.toLocaleString("en-IN")}
+            <div className="flex items-center gap-[5px] xl:gap-[7px]">
+
+              {/* Discounted Price */}
+              <span className="text-[18px] leading-none font-bold whitespace-nowrap xl:text-[23px]">
+                {event.price !== null
+                  ? `₹${event.price.toLocaleString("en-IN")}`
+                  : "Price TBA"}
               </span>
-            )}
 
-            {/* Discount Badge */}
-            {event.discountPercentage > 0 && (
-              <span className="inline-flex h-[18px] items-center justify-center rounded-full bg-[#28AD6D] px-[6px] text-[10px] leading-none font-bold whitespace-nowrap xl:h-[22px] xl:px-2 xl:text-[12px]">
-                {event.discountPercentage}% OFF
-              </span>
-            )}
+              {/* Original Price */}
+              {hasDiscount && event.originalPrice !== null && (
+                <span className="text-[11px] font-semibold whitespace-nowrap text-white/65 line-through xl:text-[14px]">
+                  ₹{event.originalPrice.toLocaleString("en-IN")}
+                </span>
+              )}
+
+              {/* Discount Badge */}
+              {hasDiscount && event.discountPercentage > 0 && (
+                <span className="inline-flex h-[18px] items-center justify-center rounded-full bg-[#28AD6D] px-[6px] text-[10px] leading-none font-bold whitespace-nowrap xl:h-[22px] xl:px-2 xl:text-[12px]">
+                  {event.discountPercentage}% OFF
+                </span>
+              )}
+
+            </div>
 
           </div>
 
           {/* Available Spots */}
-          <span className="inline-flex h-[24px] shrink-0 items-center justify-center rounded-full bg-[#EBA73B] px-[9px] text-[11px] leading-none font-bold whitespace-nowrap xl:h-[30px] xl:px-[13px] xl:text-[15px]">
-            {event.spotsLeft}{" "}
-            {event.availabilityLabel ?? "spots left"}
-          </span>
+          {event.spotsLeft !== null && (
+            <span className="inline-flex h-[24px] shrink-0 items-center justify-center rounded-full bg-[#EBA73B] px-[9px] text-[11px] leading-none font-bold whitespace-nowrap xl:h-[30px] xl:px-[13px] xl:text-[15px]">
+              {event.spotsLeft === 0
+                ? "Sold out"
+                : `${event.spotsLeft} ${
+                    event.availabilityLabel ?? "spots left"
+                  }`}
+            </span>
+          )}
 
         </div>
 

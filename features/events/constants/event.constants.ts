@@ -102,125 +102,75 @@ export const POPULAR_EVENT_CITIES = [
 
 const DUMMY_CATEGORY_IMAGE =
   "https://ik.imagekit.io/r0vb3de74/events/gallery/1788534320484-1-undefined_MNJFIzTvM.png?updatedAt=1793171156087";
-export const EVENT_CATEGORIES: EventCategory[] = [
-  {
-    id: "singles-meetup",
-    name: "Singles Meetup",
-    description:
-      "Speed dating, singles parties, and curated meetups.",
-    image: DUMMY_CATEGORY_IMAGE,
-    icon: "💗",
-  },
-  {
-    id: "trekking",
-    name: "Trekking",
-    description:
-      "Explore mountains and trails with new people.",
-    image: DUMMY_CATEGORY_IMAGE,
-    icon: "🥾",
-  },
-  {
-    id: "travel",
-    name: "Travel & Trips",
-    description:
-      "Discover new destinations and travel together.",
-    image: DUMMY_CATEGORY_IMAGE,
-    icon: "✈️",
-  },
-  {
-    id: "couples",
-    name: "Couples",
-    description:
-      "Romantic getaways and experiences for two.",
-    image: DUMMY_CATEGORY_IMAGE,
-    icon: "💕",
-  },
-  {
-    id: "nightlife",
-    name: "Parties & Nightlife",
-    description:
-      "Music, dancing, parties, and exciting nights.",
-    image: DUMMY_CATEGORY_IMAGE,
-    icon: "🎉",
-  },
-  {
-    id: "creative",
-    name: "Creative Activities",
-    description:
-      "Art, pottery, workshops, and creative experiences.",
-    image: DUMMY_CATEGORY_IMAGE,
-    icon: "🎨",
-  },
-  {
-    id: "camping",
-    name: "Camping & Adventure",
-    description:
-      "Camping, bonfires, and outdoor adventures.",
-    image: DUMMY_CATEGORY_IMAGE,
-    icon: "🏕️",
-  },
-  {
-    id: "games",
-    name: "Games & Fun",
-    description:
-      "Board games, gaming nights, bowling, and more.",
-    image: DUMMY_CATEGORY_IMAGE,
-    icon: "🎮",
-  },
-];
+// export const EVENT_CATEGORIES: EventCategory[] = [
+//   {
+//     id: "singles-meetup",
+//     name: "Singles Meetup",
+//     description:
+//       "Speed dating, singles parties, and curated meetups.",
+//     image: DUMMY_CATEGORY_IMAGE,
+//     icon: "💗",
+//   },
+//   {
+//     id: "trekking",
+//     name: "Trekking",
+//     description:
+//       "Explore mountains and trails with new people.",
+//     image: DUMMY_CATEGORY_IMAGE,
+//     icon: "🥾",
+//   },
+//   {
+//     id: "travel",
+//     name: "Travel & Trips",
+//     description:
+//       "Discover new destinations and travel together.",
+//     image: DUMMY_CATEGORY_IMAGE,
+//     icon: "✈️",
+//   },
+//   {
+//     id: "couples",
+//     name: "Couples",
+//     description:
+//       "Romantic getaways and experiences for two.",
+//     image: DUMMY_CATEGORY_IMAGE,
+//     icon: "💕",
+//   },
+//   {
+//     id: "nightlife",
+//     name: "Parties & Nightlife",
+//     description:
+//       "Music, dancing, parties, and exciting nights.",
+//     image: DUMMY_CATEGORY_IMAGE,
+//     icon: "🎉",
+//   },
+//   {
+//     id: "creative",
+//     name: "Creative Activities",
+//     description:
+//       "Art, pottery, workshops, and creative experiences.",
+//     image: DUMMY_CATEGORY_IMAGE,
+//     icon: "🎨",
+//   },
+//   {
+//     id: "camping",
+//     name: "Camping & Adventure",
+//     description:
+//       "Camping, bonfires, and outdoor adventures.",
+//     image: DUMMY_CATEGORY_IMAGE,
+//     icon: "🏕️",
+//   },
+//   {
+//     id: "games",
+//     name: "Games & Fun",
+//     description:
+//       "Board games, gaming nights, bowling, and more.",
+//     image: DUMMY_CATEGORY_IMAGE,
+//     icon: "🎮",
+//   },
+// ];
 
 
 
-export const TRENDING_EVENTS: TrendingEvent[] = [
-  {
-    id: "rooftop-singles-night",
-    title: "Rooftop Singles Night",
-    image: "https://ik.imagekit.io/r0vb3de74/events/gallery/1792151976991-0-undefined_99cxcXDhu.png?updatedAt=1793171156302",
-    date: "SAT 19",
-    time: "7–10 PM",
-    duration: "3 hrs",
-    location: "The Rooftop Lounge, Bandra",
-    category: "SIGNATURE MIXER",
-    price: 1250,
-    originalPrice: 1549,
-    discountPercentage: 19,
-    spotsLeft: 8,
-    availabilityLabel: "spots left",
-    isFavourite: false,
-  },
-  {
-    id: "speed-dating",
-    title: "Speed Dating · 25–32",
-    image: "https://ik.imagekit.io/r0vb3de74/events/gallery/1792151976991-0-undefined_99cxcXDhu.png?updatedAt=1793171156302",
-    date: "SUN 20",
-    time: "6–8 PM",
-    duration: "2 hrs",
-    location: "Cafe Zoe, Lower Parel",
-    category: "SPEED DATES",
-    price: 999,
-    originalPrice: 1099,
-    discountPercentage: 9,
-    spotsLeft: 12,
-    availabilityLabel: "spots left",
-    isFavourite: false,
-  },
-  {
-    id: "candlelight-supper",
-    title: "Candlelight Supper Club",
-    image: "https://ik.imagekit.io/r0vb3de74/events/gallery/1792151976991-0-undefined_99cxcXDhu.png?updatedAt=1793171156302",
-    date: "FRI 25",
-    time: "8–11 PM",
-    duration: "3 hrs",
-    location: "Masque, Mahalaxmi",
-    category: "DINNER DATES",
-    price: 2400,
-    originalPrice: 2999,
-    discountPercentage: 20,
-    spotsLeft: 6,
-    availabilityLabel: "seats left",
-    isFavourite: false,
-  },
-];
 
 export const WEEKEND_GETAWAYS: Getaway[] = [
   {

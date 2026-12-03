@@ -30,8 +30,7 @@ export default function EventsPage() {
         {/* Event Safety */}
 <EventSafety/>
         {/* Event Pass Banner */}
-<EventPassBanner/>
-        {/* Nearby Events */}
+
 <NearbyEvents/>
       </div>
 
