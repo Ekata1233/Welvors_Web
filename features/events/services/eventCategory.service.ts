@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 import type {
@@ -6,12 +5,14 @@ import type {
   EventCategoryApiResponse,
 } from "../types/event.types";
 
-const API_BASE_URL =
+const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://dev-api.welvors.com/api";
+  "https://dev-api.welvors.com/api"
+).replace(/\/+$/, "");
 
-const DUMMY_CATEGORY_IMAGE =
-  "https://ik.imagekit.io/r0vb3de74/events/gallery/1788534320484-1-undefined_MNJFIzTvM.png?updatedAt=1793171156087";
+/* ==========================================================
+   GET EVENT CATEGORIES
+========================================================== */
 
 export const getEventCategories = async (
   page: number = 1,
@@ -25,10 +26,13 @@ export const getEventCategories = async (
         page,
         limit,
       },
+
       headers: {
         "Content-Type": "application/json",
       },
+
       timeout: 30000,
+
       signal,
     }
   );
@@ -54,10 +58,12 @@ export const getEventCategories = async (
 
   return categories
     .filter((category) => category.isActive !== false)
+
     .sort(
       (a, b) =>
         (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
     )
+
     .map((category) => ({
       id: category.id,
 
@@ -71,7 +77,7 @@ export const getEventCategories = async (
 
       icon: category.icon ?? "",
 
-      // Temporary dummy image
-      image: DUMMY_CATEGORY_IMAGE,
+      // Dynamic category image from backend
+      image: category.imageUrl ?? "",
     }));
 };

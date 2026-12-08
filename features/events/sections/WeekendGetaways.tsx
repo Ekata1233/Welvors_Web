@@ -32,17 +32,6 @@ export default function WeekendGetaways() {
   const [showAll, setShowAll] = useState(false);
 
   // ==========================================
-  // VISIBLE GETAWAYS
-  // ==========================================
-
-  const visibleGetaways = showAll
-    ? getaways
-    : getaways.slice(0, INITIAL_EVENT_LIMIT);
-
-  const hasMoreGetaways =
-    getaways.length > INITIAL_EVENT_LIMIT;
-
-  // ==========================================
   // FETCH MULTI DAY EVENTS
   // ==========================================
 
@@ -54,18 +43,32 @@ export default function WeekendGetaways() {
         setLoading(true);
         setError("");
 
-        const data = await getWeekendGetaways(
+        const items = await getWeekendGetaways(
           1,
           20,
           controller.signal,
         );
 
-        if (controller.signal.aborted) {
-          return;
-        }
+        if (controller.signal.aborted) return;
 
-        const mappedGetaways =
-          data.items.map(mapWeekendGetaway);
+        console.log(
+          "[GETAWAYS] Received items:",
+          items,
+        );
+
+        console.log(
+          "[GETAWAYS] Received count:",
+          items.length,
+        );
+
+        const mappedGetaways = items.map(
+          mapWeekendGetaway,
+        );
+
+        console.log(
+          "[GETAWAYS] Mapped cards:",
+          mappedGetaways,
+        );
 
         setGetaways(mappedGetaways);
 
@@ -80,7 +83,7 @@ export default function WeekendGetaways() {
         }
 
         console.error(
-          "[WEEKEND GETAWAYS] API error:",
+          "[GETAWAYS] Fetch error:",
           err,
         );
 
@@ -110,16 +113,26 @@ export default function WeekendGetaways() {
   }, [retryCount]);
 
   // ==========================================
-  // HIDE EMPTY SECTION
+  // VISIBLE GETAWAYS
   // ==========================================
 
-  if (
-    !loading &&
-    !error &&
-    getaways.length === 0
-  ) {
-    return null;
-  }
+  const visibleGetaways = showAll
+    ? getaways
+    : getaways.slice(0, INITIAL_EVENT_LIMIT);
+
+  const hasMoreGetaways =
+    getaways.length > INITIAL_EVENT_LIMIT;
+
+  console.log("[GETAWAYS] Render state:", {
+    loading,
+    error,
+    total: getaways.length,
+    visible: visibleGetaways.length,
+  });
+
+  // ==========================================
+  // UI
+  // ==========================================
 
   return (
     <section className="w-full min-w-0 px-2 md:px-6">
@@ -163,132 +176,140 @@ export default function WeekendGetaways() {
         </div>
       )}
 
+      {/* Empty State */}
+
+      {!loading &&
+        !error &&
+        getaways.length === 0 && (
+          <div className="rounded-[20px] border border-[#EEE8E4] bg-white p-8 text-center">
+
+            <p className="text-[15px] font-semibold text-[#202020]">
+              No destinations available
+            </p>
+
+            <p className="mt-2 text-[13px] text-[#908B85]">
+              Check back soon for upcoming trips.
+            </p>
+
+          </div>
+        )}
+
       {/* Weekend Getaway Cards */}
 
-      {(loading ||
-        (!error && getaways.length > 0)) && (
-        <>
+      {!error && (
+        <div
+          className="
+            grid
+            grid-flow-col
+            auto-cols-[90%]
+            gap-4
+            overflow-x-auto
+            overscroll-x-contain
+            snap-x
+            snap-mandatory
+            pb-6
+            [scrollbar-width:none]
+            [&::-webkit-scrollbar]:hidden
+            sm:auto-cols-[65%]
+            md:auto-cols-[46%]
+            xl:grid-flow-row
+            xl:grid-cols-3
+            xl:overflow-visible
+            xl:snap-none
+          "
+        >
 
-          <div
-            className="
-              grid
-              grid-flow-col
-              auto-cols-[90%]
-              gap-4
-              overflow-x-auto
-              overscroll-x-contain
-              snap-x
-              snap-mandatory
-              pb-6
-              [scrollbar-width:none]
-              [&::-webkit-scrollbar]:hidden
-              sm:auto-cols-[65%]
-              md:auto-cols-[46%]
-              xl:grid-flow-row
-              xl:grid-cols-3
-              xl:overflow-visible
-              xl:snap-none
-            "
-          >
+          {/* Loading Skeletons */}
 
-            {/* Loading Skeletons */}
+          {loading &&
+            Array.from({ length: 3 }).map(
+              (_, index) => (
+                <div
+                  key={index}
+                  className="min-w-0 animate-pulse snap-start overflow-hidden rounded-[24px] border border-[#EAE6E2] bg-white"
+                >
 
-            {loading &&
-              Array.from({ length: 3 }).map(
-                (_, index) => (
-                  <div
-                    key={index}
-                    className="min-w-0 animate-pulse snap-start overflow-hidden rounded-[24px] border border-[#EAE6E2] bg-white"
-                  >
+                  <div className="h-[210px] w-full bg-[#EAE6E3] md:h-[230px]" />
 
-                    <div className="h-[210px] w-full bg-[#EAE6E3] md:h-[230px]" />
+                  <div className="space-y-4 p-4">
 
-                    <div className="space-y-4 p-4">
+                    <div className="h-5 w-[80%] rounded-md bg-[#F1EEEA]" />
 
-                      <div className="h-5 w-[80%] rounded-md bg-[#F1EEEA]" />
+                    <div className="h-4 w-[60%] rounded-md bg-[#F1EEEA]" />
 
-                      <div className="h-4 w-[50%] rounded-md bg-[#F1EEEA]" />
+                    <div className="flex gap-2">
 
-                      <div className="h-4 w-[65%] rounded-md bg-[#F1EEEA]" />
+                      <div className="h-7 w-20 rounded-full bg-[#F1EEEA]" />
 
-                      <div className="flex gap-2">
+                      <div className="h-7 w-24 rounded-full bg-[#F1EEEA]" />
 
-                        <div className="h-7 w-20 rounded-full bg-[#F1EEEA]" />
+                    </div>
 
-                        <div className="h-7 w-24 rounded-full bg-[#F1EEEA]" />
+                    <div className="h-px w-full bg-[#EAE6E2]" />
 
-                      </div>
+                    <div className="flex items-center justify-between">
 
-                      <div className="h-px w-full bg-[#EAE6E2]" />
+                      <div className="h-7 w-24 rounded-md bg-[#F1EEEA]" />
 
-                      <div className="flex items-center justify-between gap-4">
-
-                        <div className="h-7 w-24 rounded-md bg-[#F1EEEA]" />
-
-                        <div className="h-10 w-28 rounded-full bg-[#F1EEEA]" />
-
-                      </div>
+                      <div className="h-10 w-24 rounded-full bg-[#F1EEEA]" />
 
                     </div>
 
                   </div>
-                ),
-              )}
 
-            {/* Dynamic API Getaways */}
-
-            {!loading &&
-              visibleGetaways.map((getaway) => (
-                <div
-                  key={`${getaway.id}-${getaway.eventDateId}`}
-                  className="min-w-0 snap-start"
-                >
-
-{getaway.spotsLeft !== null && (
-  <span>
-    {getaway.spotsLeft} spots left
-  </span>
-)}
                 </div>
-              ))}
-
-          </div>
-
-          {/* View More / View Less */}
-
-          {!loading &&
-            !error &&
-            hasMoreGetaways && (
-              <div className="mt-1 flex w-full items-center justify-center">
-
-                <button
-                  type="button"
-                  aria-expanded={showAll}
-                  onClick={() =>
-                    setShowAll((prev) => !prev)
-                  }
-                  className="group flex cursor-pointer items-center gap-2 text-[15px] font-semibold text-[#D43D69] transition-colors duration-300 hover:text-[#B82D56]"
-                >
-
-                  {showAll
-                    ? "View less"
-                    : `View more (${getaways.length - INITIAL_EVENT_LIMIT})`}
-
-                  <ChevronDown
-                    size={18}
-                    strokeWidth={2.2}
-                    className={`transition-transform duration-300 ${
-                      showAll ? "rotate-180" : ""
-                    }`}
-                  />
-
-                </button>
-
-              </div>
+              ),
             )}
 
-        </>
+          {/* Dynamic API Cards */}
+
+          {!loading &&
+            visibleGetaways.map((getaway) => (
+              <div
+                key={`${getaway.id}-${getaway.eventDateId}`}
+                className="min-w-0 snap-start"
+              >
+
+                <GetawayCard getaway={getaway} />
+
+              </div>
+            ))}
+
+        </div>
       )}
+
+      {/* View More / View Less */}
+
+      {!loading &&
+        !error &&
+        hasMoreGetaways && (
+          <div className="mt-1 flex w-full items-center justify-center">
+
+            <button
+              type="button"
+              aria-expanded={showAll}
+              onClick={() =>
+                setShowAll((prev) => !prev)
+              }
+              className="group flex cursor-pointer items-center gap-2 text-[15px] font-semibold text-[#D43D69] transition-colors duration-300 hover:text-[#B82D56]"
+            >
+
+              {showAll
+                ? "View less"
+                : `View more (${getaways.length - INITIAL_EVENT_LIMIT})`}
+
+              <ChevronDown
+                size={18}
+                strokeWidth={2.2}
+                className={`transition-transform duration-300 ${
+                  showAll ? "rotate-180" : ""
+                }`}
+              />
+
+            </button>
+
+          </div>
+        )}
 
     </section>
   );

@@ -79,9 +79,12 @@ export default function EventBookingBar({
         )
       : "Price unavailable";
 
-  const isBookingAvailable =
-    startingPrice !== null &&
-    event.status === "PUBLISHED";
+const isTicketBooked = event.isTicketBooked === true;
+
+const isBookingAvailable =
+  isTicketBooked ||
+  (startingPrice !== null &&
+    event.status === "PUBLISHED");
 
   // ====================================================
   // STEP 4 - JOIN EVENT HANDLER
@@ -94,35 +97,39 @@ export default function EventBookingBar({
 // ======================================================
 // JOIN EVENT WITH AUTHENTICATION CHECK
 // ======================================================
-
 const handleJoinEvent = () => {
-
   if (!isBookingAvailable) {
     return;
   }
 
-  // Prepare checkout URL
-
-  const checkoutUrl =
-    `/events/${encodeURIComponent(event.id)}/checkout`;
-
-  // Check existing login token
-
   const token = getToken();
 
-  // Already logged in
+  // Already booked - redirect to booking summary
+  if (token && isTicketBooked) {
+    if (!event.bookingId) {
+      console.error("Booking ID is missing");
+      return;
+    }
 
-  if (token) {
-
-    router.push(checkoutUrl);
+    router.push(
+      `/events/booking-summary/${encodeURIComponent(event.bookingId)}`
+    );
 
     return;
   }
 
-  // Not logged in - redirect to login
+  // Not booked - redirect to checkout
+  const checkoutUrl =
+    `/events/${encodeURIComponent(event.id)}/checkout`;
 
+  if (token) {
+    router.push(checkoutUrl);
+    return;
+  }
+
+  // Not logged in - redirect to login
   router.push(
-    `/login?redirect=${encodeURIComponent(checkoutUrl)}`,
+    `/login?redirect=${encodeURIComponent(checkoutUrl)}`
   );
 };
   // ====================================================
@@ -171,12 +178,11 @@ const handleJoinEvent = () => {
           disabled={!isBookingAvailable}
           className="group flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[17px] bg-linear-to-r from-[#EE4D78] to-[#C8325B] px-4 py-3 text-[14px] leading-[20px] font-bold text-white shadow-[0_8px_24px_rgba(238,77,120,0.25)] transition-all duration-300 hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[58px] sm:text-[16px]"
         >
-
-          <span>
-            {isBookingAvailable
-              ? "Join This Event"
-              : "Booking Unavailable"}
-          </span>
+<span>
+  {isBookingAvailable
+    ? "Join This Event"
+    : "Booking Unavailable"}
+</span>
 
           {isBookingAvailable && (
             <ArrowRight

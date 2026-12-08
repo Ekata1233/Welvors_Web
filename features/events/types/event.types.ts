@@ -20,6 +20,7 @@ export interface EventCategoryApi {
   description?: string | null;
   icon?: string | null;
   eventDurationType?: "SINGLE_DAY" | "MULTI_DAY";
+  imageUrl?: string | null;
   isActive?: boolean;
   sortOrder?: number;
   createdAt?: string;

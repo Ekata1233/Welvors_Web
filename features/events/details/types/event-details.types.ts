@@ -424,7 +424,8 @@ ratingAndReviews?: EventRatingAndReviews | null;
 
   status: string;
   publishedAt: string | null;
-
+isTicketBooked: boolean;
+bookingId: string | null;
   // AUTHENTICATION
 
   isAuthenticated: boolean;

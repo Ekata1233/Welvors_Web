@@ -1,3 +1,4 @@
+
 import type {
   NearbyEventApiItem,
 } from "../types/nearby-event.types";
@@ -7,7 +8,7 @@ import type {
 // ==========================================
 
 const formatDate = (
-  value: string,
+  value: string | null,
   timezone = "Asia/Kolkata",
 ) => {
   if (!value) return "";
@@ -26,7 +27,47 @@ const formatDate = (
 };
 
 // ==========================================
-// GET TICKET PRICING
+// FORMAT TIME
+// ==========================================
+
+const formatTime = (
+  value: string | null,
+  timezone = "Asia/Kolkata",
+) => {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: timezone,
+  }).format(date).toUpperCase();
+};
+
+// ==========================================
+// FORMAT LOCATION NAME
+// ==========================================
+
+const formatLocation = (
+  value: string | null,
+) => {
+  if (!value) return "";
+
+  return value
+    .trim()
+    .replace(/\b\w/g, (char) =>
+      char.toUpperCase(),
+    );
+};
+
+// ==========================================
+// GET VALID TICKET PRICES
 // ==========================================
 
 const getGetawayPricing = (
@@ -35,40 +76,41 @@ const getGetawayPricing = (
   const tickets = [
     {
       capacity: event.menCapacity,
-      price: event.menEntryPrice,
+      originalPrice: event.menEntryPrice,
       discountedPrice: event.menDiscountedPrice,
-      discount: event.menDiscountPercentage,
+      discountPercentage: event.menDiscountPercentage,
     },
     {
       capacity: event.womenCapacity,
-      price: event.womenEntryPrice,
+      originalPrice: event.womenEntryPrice,
       discountedPrice: event.womenDiscountedPrice,
-      discount: event.womenDiscountPercentage,
+      discountPercentage: event.womenDiscountPercentage,
     },
     {
       capacity: event.otherCapacity,
-      price: event.otherEntryPrice,
+      originalPrice: event.otherEntryPrice,
       discountedPrice: event.otherDiscountedPrice,
-      discount: event.otherDiscountPercentage,
+      discountPercentage: event.otherDiscountPercentage,
     },
     {
       capacity: event.coupleCapacity,
-      price: event.coupleEntryPrice,
+      originalPrice: event.coupleEntryPrice,
       discountedPrice: event.coupleDiscountedPrice,
-      discount: event.coupleDiscountPercentage,
+      discountPercentage: event.coupleDiscountPercentage,
     },
   ]
     .filter(
       (ticket) =>
         (ticket.capacity ?? 0) > 0 &&
-        ticket.price !== null &&
-        ticket.price >= 0,
+        ticket.originalPrice !== null &&
+        ticket.originalPrice >= 0,
     )
     .map((ticket) => {
-      const originalPrice = ticket.price ?? 0;
+      const originalPrice =
+        ticket.originalPrice ?? 0;
 
       const discountPercentage =
-        ticket.discount ?? 0;
+        ticket.discountPercentage ?? 0;
 
       const price =
         discountPercentage > 0 &&
@@ -88,7 +130,7 @@ const getGetawayPricing = (
 };
 
 // ==========================================
-// MAP WEEKEND GETAWAY
+// MAP GETAWAY CARD
 // ==========================================
 
 export const mapWeekendGetaway = (
@@ -109,11 +151,36 @@ export const mapWeekendGetaway = (
     timezone,
   );
 
+  const startTime = formatTime(
+    event.startDateTime,
+    timezone,
+  );
+
+  const pickupCity = formatLocation(
+    event.pickupCity,
+  );
+
+  const destination = formatLocation(
+    event.destinationPlace,
+  );
+
   const totalDays = event.totalDays;
 
   const amenities = [
     ...new Set(event.amenities ?? []),
   ];
+
+const route: string[] = [
+  pickupCity,
+  destination,
+  pickupCity,
+].filter(Boolean);
+  const pickupDetails = [
+    startTime ? `Pickup ${startTime}` : "",
+    formatLocation(event.pickupPoint),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const guestDetails = [
     event.groupSize
@@ -128,30 +195,8 @@ export const mapWeekendGetaway = (
     .filter(Boolean)
     .join(" · ");
 
-    const route = [
-  event.pickupCity,
-  event.destinationPlace,
-]
-  .filter(Boolean)
-  .join(" → ");
-
-const pickupDetails = [
-  event.pickupPoint,
-  event.exactPickupSpot,
-]
-  .filter(Boolean)
-  .join(" · ");
-
-const includes = [
-  ...new Set(event.amenities ?? []),
-];
-
-const spotsLeft = null;
-
   return {
-    // ======================================
     // BASIC DETAILS
-    // ======================================
 
     id: event.eventId,
 
@@ -173,9 +218,7 @@ const spotsLeft = null;
 
     tripType: event.tripType,
 
-    // ======================================
     // DATE AND DURATION
-    // ======================================
 
     date: [startDate, endDate]
       .filter(Boolean)
@@ -192,42 +235,36 @@ const spotsLeft = null;
     timezone,
 
     duration: totalDays
-      ? `${totalDays} ${totalDays === 1 ? "day" : "days"}`
+      ? `${totalDays}D`
       : "",
 
     totalDays,
 
     dates: event.dates ?? [],
 
-    // ======================================
-    // PICKUP AND DESTINATION
-    // ======================================
+    // ROUTE DETAILS
 
-    pickupCity: event.pickupCity ?? "",
+    route,
+
+    pickupDetails,
+
+    pickupCity,
 
     pickupPoint: event.pickupPoint ?? "",
 
     exactPickupSpot:
       event.exactPickupSpot ?? "",
 
-    destination: event.destinationPlace ?? "",
+    destination,
 
-    destinationPlace:
-      event.destinationPlace ?? "",
+    destinationPlace: destination,
 
     destinationArea:
       event.destinationArea ?? "",
 
-    location: [
-      event.pickupCity,
-      event.destinationPlace,
-    ]
-      .filter(Boolean)
-      .join(" → "),
+    location: route,
 
-    // ======================================
-    // JOURNEY
-    // ======================================
+    // JOURNEY DETAILS
 
     journeyThere: event.journeyThere ?? "",
 
@@ -240,17 +277,21 @@ const spotsLeft = null;
       .filter(Boolean)
       .join(" · "),
 
-    // ======================================
     // AMENITIES
-    // ======================================
 
     amenities,
 
+    includes: amenities.slice(0, 3),
+
     tripDays: event.tripDays ?? [],
 
-    // ======================================
+    // AVAILABILITY
+
+    spotsLeft: null,
+
+    totalCapacity: event.totalCapacity,
+
     // PRICING
-    // ======================================
 
     price: pricing?.price ?? null,
 
@@ -262,11 +303,7 @@ const spotsLeft = null;
 
     priceType: event.priceType,
 
-    // ======================================
     // GUEST DETAILS
-    // ======================================
-
-    totalCapacity: event.totalCapacity,
 
     groupSize: event.groupSize,
 
@@ -276,9 +313,7 @@ const spotsLeft = null;
 
     guestDetails,
 
-    // ======================================
-    // RATINGS AND LIKES
-    // ======================================
+    // RATING AND LIKES
 
     rating: event.averageRating ?? 0,
 
@@ -291,14 +326,6 @@ const spotsLeft = null;
     isFavourite: event.isLiked ?? false,
 
     isTrending: event.isTrending ?? false,
-      route,
-
-  pickupDetails,
-
-  spotsLeft,
-
-  includes,
-
   };
 };
 

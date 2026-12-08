@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import type {
+  NearbyEventApiItem,
   NearbyEventsApiResponse,
 } from "../types/nearby-event.types";
 
@@ -13,31 +14,40 @@ export const getWeekendGetaways = async (
   page = 1,
   limit = 20,
   signal?: AbortSignal,
-) => {
+): Promise<NearbyEventApiItem[]> => {
   const response =
     await axios.get<NearbyEventsApiResponse>(
       `${API_BASE_URL}/users-event/events/get-all`,
       {
         params: {
           type: "all",
-
           eventDurationType: "MULTI_DAY",
-
           page,
-
           limit,
         },
-
         signal,
       },
     );
 
+  console.log(
+    "[GETAWAYS] API response:",
+    response.data,
+  );
+
   if (!response.data.success) {
     throw new Error(
       response.data.message ||
-        "Unable to fetch destinations.",
+        "Unable to fetch getaways",
     );
   }
 
-  return response.data.data;
+  const items = response.data.data?.items;
+
+  if (!Array.isArray(items)) {
+    throw new Error("Invalid getaway response");
+  }
+
+  console.log("[GETAWAYS] API items:", items);
+
+  return items;
 };

@@ -18,6 +18,8 @@ import {
 } from "../constants/event.constants";
 
 import type { EventFilters } from "../types/event.types";
+import Link from "next/link";
+import { useMyTicketsCount } from "../my-tickets/hooks/useMyTicketsCount";
 
 const LOCATION_STORAGE_KEY = "welvors_event_city";
 const LOCATION_CHANGE_EVENT = "welvors-location-change";
@@ -50,7 +52,7 @@ function getServerCity() {
 export default function EventSearch() {
   // Search state
   const [search, setSearch] = useState("");
-
+const myTicketsCount = useMyTicketsCount();
   // Filter state
   const [isFilterOpen, setIsFilterOpen] =
     useState(false);
@@ -146,25 +148,27 @@ export default function EventSearch() {
           </div>
         </button>
 
-        {/* My Tickets */}
-        <button
-          type="button"
-          className="flex cursor-pointer items-center gap-2 rounded-full border border-[#EAE6E2] bg-white px-5 py-3 shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition hover:bg-gray-50"
-        >
-          <Ticket
-            size={17}
-            className="fill-[#EE4D78] text-[#EE4D78]"
-          />
+       {/* My Tickets */}
 
-          <span className="whitespace-nowrap text-[15px] font-bold text-[#202020]">
-            My Tickets
-          </span>
+<Link
+  href="/events/my-tickets"
+  className="flex cursor-pointer items-center gap-2 rounded-full border border-[#EAE6E2] bg-white px-5 py-3 shadow-[0_8px_25px_rgba(0,0,0,0.08)] transition hover:bg-gray-50"
+>
+  <Ticket
+    size={17}
+    className="fill-[#EE4D78] text-[#EE4D78]"
+  />
 
-          <span className="flex h-[22px] min-w-[24px] items-center justify-center rounded-full bg-[#EE4D78] px-1.5 text-[13px] font-bold text-white">
-            2
-          </span>
+  <span className="whitespace-nowrap text-[15px] font-bold text-[#202020]">
+    My Tickets
+  </span>
 
-        </button>
+  {myTicketsCount !== null && myTicketsCount > 0 && (
+    <span className="flex h-[22px] min-w-[24px] items-center justify-center rounded-full bg-[#EE4D78] px-1.5 text-[13px] font-bold text-white">
+      {myTicketsCount}
+    </span>
+  )}
+</Link>
 
       </div>
 

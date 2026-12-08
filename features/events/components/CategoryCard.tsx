@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { EventCategory } from "../types/event.types";
 
 type CategoryCardProps = {
@@ -20,15 +21,25 @@ export default function CategoryCard({
         isSelected ? "ring-2 ring-[#EE4D78]" : ""
       }`}
     >
-      {/* Category Image - 80px */}
-      <div className="relative h-[80px] w-full overflow-hidden">
-        <img
-          src={category.image}
-          alt={category.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-      </div>
+    {/* Category Image - 80px */}
+<div className="relative h-[80px] w-full overflow-hidden">
+  {category.image ? (
+    <Image
+      src={category.image}
+      alt={category.name}
+      fill
+      sizes="(max-width: 640px) 60vw, (max-width: 1280px) 40vw, 180px"
+      loading="lazy"
+      className="object-cover transition-transform duration-500 group-hover:scale-105"
+    />
+  ) : (
+    <div className="flex h-full w-full items-center justify-center bg-gray-100">
+      <span className="text-3xl">
+        {category.icon || "📅"}
+      </span>
+    </div>
+  )}
+</div>
 
       {/* Category Icon */}
       <div className="absolute top-[60px] left-[12px] z-10 flex h-[36px] w-[36px] items-center justify-center rounded-[12px] bg-white text-[20px] shadow-[0_5px_12px_rgba(0,0,0,0.12)]">

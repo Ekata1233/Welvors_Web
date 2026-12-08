@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -8,6 +7,7 @@ import {
 } from "react";
 
 import axios from "axios";
+import { useRouter } from "next/navigation";
 
 import {
   LockKeyhole,
@@ -88,6 +88,7 @@ type PaymentStatus =
 export default function EventCheckoutView({
   event,
 }: EventSectionProps) {
+  const router = useRouter();
 
   // ====================================================
   // CHECKOUT STATES
@@ -156,11 +157,13 @@ export default function EventCheckoutView({
 
   const paymentLockRef = useRef(false);
 
-  // Store pending verification credentials.
-  // Access only inside event handlers.
-
   const pendingVerificationRef =
     useRef<VerifyEventPaymentRequest | null>(null);
+
+  // Store current booking ID for Razorpay callbacks
+
+  const paymentBookingIdRef =
+    useRef<string | null>(null);
 
   // ====================================================
   // UPDATE CURRENT TIME
@@ -751,15 +754,15 @@ export default function EventCheckoutView({
   // VERIFY RAZORPAY PAYMENT
   // ====================================================
 
+ // ====================================================
+// VERIFY RAZORPAY PAYMENT AND REDIRECT
+// ====================================================
+
   const completePaymentVerification = async (
     payload: VerifyEventPaymentRequest,
   ) => {
 
-    // Store verification credentials inside handler.
-
     pendingVerificationRef.current = payload;
-
-    // Hide retry button while verifying.
 
     setCanRetryVerification(false);
 
@@ -769,20 +772,34 @@ export default function EventCheckoutView({
       "Verifying your payment. Please do not close this page.",
     );
 
+    const currentBookingId =
+      paymentBookingIdRef.current;
+
     try {
 
-      // Call POST /api/payments/verify.
+      // ================================================
+      // STEP 1 - VERIFY RAZORPAY PAYMENT
+      // ================================================
 
       const response =
         await verifyEventPayment(payload);
 
-      // Payment verified successfully.
+      // Validate backend verification response
+
+      if (!response.success) {
+        throw new Error(
+          response.message ||
+            "Payment verification failed.",
+        );
+      }
+
+      // ================================================
+      // STEP 2 - UPDATE PAYMENT STATUS
+      // ================================================
 
       setVerifiedPaymentId(
         payload.razorpay_payment_id,
       );
-
-      // Clear verification credentials.
 
       pendingVerificationRef.current = null;
 
@@ -804,15 +821,15 @@ export default function EventCheckoutView({
         "VERIFICATION_PENDING",
       );
 
-      // Show retry button using React state.
-
       setCanRetryVerification(true);
 
       setPaymentMessage(
         error instanceof Error
-          ? `${error.message} Your payment may already have been processed. Please retry verification instead of paying again.`
+          ? `${error.message} Please retry verification instead of paying again.`
           : "Payment verification is pending. Please do not pay again.",
       );
+
+      return;
 
     } finally {
 
@@ -820,8 +837,27 @@ export default function EventCheckoutView({
 
     }
 
-  };
+    // ================================================
+    // STEP 3 - REDIRECT TO BOOKING SUMMARY PAGE
+    // ================================================
 
+    if (!currentBookingId) {
+
+      setPaymentMessage(
+        "Payment verified, but booking reference is unavailable. Please check My Bookings.",
+      );
+
+      return;
+
+    }
+
+    router.replace(
+      `/events/booking-summary/${encodeURIComponent(
+        currentBookingId,
+      )}`,
+    );
+
+  };
   // ====================================================
   // RETRY PAYMENT VERIFICATION
   // ====================================================
@@ -909,6 +945,7 @@ export default function EventCheckoutView({
     setCanRetryVerification(false);
 
     pendingVerificationRef.current = null;
+    paymentBookingIdRef.current = null;
 
     try {
 
@@ -949,19 +986,25 @@ export default function EventCheckoutView({
 
       // POST /api/payment/create-order
 
-      const orderResponse =
-        await createEventPaymentOrder(
-          orderPayload,
+      const orderResponse = await createEventPaymentOrder(orderPayload);
+      const orderData = orderResponse.data;
+
+      // Validate booking ID
+
+      if (!orderData.bookingId) {
+        throw new Error(
+          "Booking ID was not received from the server."
         );
+      }
 
-      const orderData =
-        orderResponse.data;
+      // Store booking ID in ref
 
-      // Store booking details.
+      paymentBookingIdRef.current =
+        orderData.bookingId;
 
-      setBookingId(
-        orderData.bookingId,
-      );
+      // Store booking details in state
+
+      setBookingId(orderData.bookingId);
 
       setBookingNumber(
         orderData.eventBookingDetails
@@ -1580,26 +1623,14 @@ export default function EventCheckoutView({
 
               )}
 
-              {/* Booking ID */}
-
               {bookingId && (
-
-                <div>
-
-                  <p className="text-[11px] text-[#39744F]">
-
-                    Booking ID
-
-                  </p>
-
-                  <p className="mt-1 break-all text-[12px] font-semibold text-[#16834A]">
-
-                    {bookingId}
-
-                  </p>
-
-                </div>
-
+                <button
+                  type="button"
+                  onClick={() => router.replace(`/events/booking-summary/${encodeURIComponent(bookingId)}`)}
+                  className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#16834A] px-4 py-3 text-sm font-bold text-white"
+                >
+                  View Booking Summary <ArrowRight size={18} />
+                </button>
               )}
 
               {/* Payment ID */}
@@ -1680,6 +1711,16 @@ export default function EventCheckoutView({
 
                   Use React state instead.
               ======================================= */}
+
+              {bookingId && (
+                <button
+                  type="button"
+                  onClick={() => router.push(`/events/booking-summary/${encodeURIComponent(bookingId)}`)}
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#986818] bg-white px-3 py-2 text-[13px] font-bold text-[#986818]"
+                >
+                  Check Booking Status <ArrowRight size={16} />
+                </button>
+              )}
 
               {canRetryVerification && (
 
