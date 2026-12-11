@@ -1,15 +1,13 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, Heart } from "lucide-react";
 
 import LoginForm from "./LoginForm";
 import OtpVerification from "./OtpVerification";
 import BasicInfoForm from "./BasicInfoForm";
-
-import { logoutUser } from "../services/login.service";
 
 import {
   getSafeRedirectUrl,
@@ -178,36 +176,20 @@ export default function LoginPage() {
   };
 
   /* ---------------------------------------------------------------------- */
-  /* START AGAIN                                                            */
-  /* ---------------------------------------------------------------------- */
-
-  const handleStartAgain = () => {
-
-    if (redirectTimer.current) {
-      clearTimeout(redirectTimer.current);
-    }
-
-    void logoutUser();
-
-    setPhoneNumber("");
-
-    setStep("phone");
-  };
-
-  /* ---------------------------------------------------------------------- */
   /* CLEANUP                                                                */
   /* ---------------------------------------------------------------------- */
 
-  useEffect(() => {
-
+  useLayoutEffect(() => {
+    // Next.js can keep this page mounted while it is hidden.
     return () => {
-
-      if (redirectTimer.current) {
+      if (redirectTimer.current !== null) {
         clearTimeout(redirectTimer.current);
+        redirectTimer.current = null;
       }
 
+      setPhoneNumber("");
+      setStep("phone");
     };
-
   }, []);
 
   /* ---------------------------------------------------------------------- */

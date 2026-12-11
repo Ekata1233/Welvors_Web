@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
+  LoaderCircle,
   LogOut,
   UserRound,
 } from "lucide-react";
@@ -33,6 +34,7 @@ export default function NavbarAuth({
   const [loggedIn, setLoggedIn] = useState(false);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const syncAuth = () => {
@@ -52,21 +54,36 @@ export default function NavbarAuth({
     };
   }, []);
 
-  const handleLogout = () => {
-    void logoutUser();
-
-    setLoggedIn(false);
-    setUser(null);
+  const handleLogout = async () => {
+    setLoggingOut(true);
     setOpen(false);
 
-    onNavigate?.();
+    try {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 600));
+      await logoutUser();
 
-    router.replace("/");
-    router.refresh();
+      onNavigate?.();
+      router.replace("/");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   if (!ready) {
     return <div className="h-10 w-24" />;
+  }
+
+  if (loggingOut) {
+    return (
+      <div
+        role="status"
+        className="flex items-center gap-2 rounded-full border border-[#f3d7df] bg-white px-3 py-2 text-[13px] font-semibold text-[#302929]"
+      >
+        <LoaderCircle size={16} aria-hidden="true" className="animate-spin text-[#D0476B]" />
+        Logging out…
+      </div>
+    );
   }
 
   if (!loggedIn) {
