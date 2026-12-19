@@ -1,6 +1,8 @@
 
 "use client";
 
+import { useEventSearch } from "./EventSearchProvider";
+import { useEventCity } from "../hooks/useEventCity";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { ChevronDown } from "lucide-react";
@@ -14,6 +16,8 @@ import type { TrendingEvent } from "../types/event.types";
 const INITIAL_EVENT_LIMIT = 6;
 
 export default function TrendingEvents() {
+  const city = useEventCity();
+  const search = useEventSearch();
   const [events, setEvents] = useState<TrendingEvent[]>([]);
 
   const [loading, setLoading] = useState(true);
@@ -50,7 +54,9 @@ export default function TrendingEvents() {
         const data = await getTrendingEvents(
           1,
           20,
-          controller.signal
+          controller.signal,
+          city,
+          search,
         );
 
         if (controller.signal.aborted) return;
@@ -90,7 +96,7 @@ export default function TrendingEvents() {
     return () => {
       controller.abort();
     };
-  }, [retryCount]);
+  }, [city, search, retryCount]);
 
   /* ------------------------------------------------------------------------ */
   /*                                  UI                                      */
