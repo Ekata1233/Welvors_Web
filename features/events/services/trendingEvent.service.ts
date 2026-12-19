@@ -286,23 +286,25 @@ export const getTrendingEvents = async (
   const token = getToken();
 
   const response =
-    await api.get<TrendingEventsApiResponse>(
-      "/users-event/events/get-all?type=trending",
-      {
-        params: {
-          page,
-          limit,
-        },
+   await api.get<TrendingEventsApiResponse>(
+  "/users-event/events/get-all",
+  {
+    params: {
+      page,
+      limit,
+      type: "trending",
+      eventDurationType: "SINGLE_DAY",
+    },
 
-        headers: token
-          ? {
-              Authorization: `Bearer ${token}`,
-            }
-          : {},
+    headers: token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : {},
 
-        signal,
-      }
-    );
+    signal,
+  }
+);
 
   if (!response.data.success) {
     throw new Error(

@@ -15,19 +15,19 @@ export const getWeekendGetaways = async (
   limit = 20,
   signal?: AbortSignal,
 ): Promise<NearbyEventApiItem[]> => {
-  const response =
-    await axios.get<NearbyEventsApiResponse>(
-      `${API_BASE_URL}/users-event/events/get-all`,
-      {
-        params: {
-          type: "all",
-          eventDurationType: "MULTI_DAY",
-          page,
-          limit,
-        },
-        signal,
+ const response =
+  await axios.get<NearbyEventsApiResponse>(
+    `${API_BASE_URL}/users-event/events/get-all`,
+    {
+      params: {
+        page,
+        limit,
+        type: "trending",
+        eventDurationType: "MULTI_DAY",
       },
-    );
+      signal,
+    },
+  );
 
   console.log(
     "[GETAWAYS] API response:",
