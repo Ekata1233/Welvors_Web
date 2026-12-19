@@ -1,18 +1,20 @@
 "use client";
 
+import { useEventPricing } from "@/features/events/utils/EventPricingProvider";
 import { useState } from "react";
 import { Heart, CalendarDays } from "lucide-react";
 import Link from "next/link";
 
-import type { Getaway } from "../types/event.types";
+import type { WeekendGetawayCardData } from "../utils/weekendGetaway.mapper";
 
 type GetawayCardProps = {
-  getaway: Getaway;
+  getaway: WeekendGetawayCardData & { durationIcon?: string };
 };
 
 export default function GetawayCard({
   getaway,
 }: GetawayCardProps) {
+  const pricing = useEventPricing(getaway.ticketPricing);
   const [isFavourite, setIsFavourite] = useState(
     getaway.isFavourite ?? false
   );
@@ -182,26 +184,26 @@ export default function GetawayCard({
 
             {/* Discounted Price */}
             <span className="mr-[6px] inline-block text-[20px] leading-[26px] font-bold whitespace-nowrap text-[#202020] xl:text-[22px]">
-              ₹{getaway.price.toLocaleString("en-IN")}
+              {pricing.price === null ? "Price TBA" : `₹${pricing.price.toLocaleString("en-IN")}`}
             </span>
 
             {/* Original Price */}
-            {getaway.originalPrice > getaway.price && (
+            {pricing.originalPrice !== null && pricing.price !== null && pricing.originalPrice > pricing.price && (
               <span className="mr-[6px] inline-block text-[12px] font-semibold whitespace-nowrap text-[#908B85] line-through xl:text-[14px]">
-                ₹{getaway.originalPrice.toLocaleString("en-IN")}
+                ₹{pricing.originalPrice.toLocaleString("en-IN")}
               </span>
             )}
 
             {/* Discount Badge */}
-            {getaway.discountPercentage > 0 && (
+            {pricing.discountPercentage > 0 && (
               <span className="mr-1 inline-flex h-[20px] items-center rounded-full bg-[#E4F6ED] px-2 align-middle text-[11px] leading-none font-bold whitespace-nowrap text-[#16AE68] xl:text-[12px]">
-                {getaway.discountPercentage}% OFF
+                {pricing.discountPercentage}% OFF
               </span>
             )}
 
             {/* Price Description */}
             <span className="text-[12px] leading-[18px] font-medium text-[#908B85] xl:text-[13px]">
-              / person · all-inclusive
+              {pricing.isFallback ? "Reference price" : pricing.category === "couple" ? "/ couple" : "/ person"} · all-inclusive
             </span>
 
           </div>

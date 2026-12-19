@@ -66,6 +66,7 @@ export interface VerifyOtpResponse {
 
     user?: {
       id: string;
+      gender?: Gender | null;
       full_name?: string | null;
       email?: string | null;
       phone_number?: string | null;

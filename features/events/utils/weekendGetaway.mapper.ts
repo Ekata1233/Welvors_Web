@@ -67,69 +67,6 @@ const formatLocation = (
 };
 
 // ==========================================
-// GET VALID TICKET PRICES
-// ==========================================
-
-const getGetawayPricing = (
-  event: NearbyEventApiItem,
-) => {
-  const tickets = [
-    {
-      capacity: event.menCapacity,
-      originalPrice: event.menEntryPrice,
-      discountedPrice: event.menDiscountedPrice,
-      discountPercentage: event.menDiscountPercentage,
-    },
-    {
-      capacity: event.womenCapacity,
-      originalPrice: event.womenEntryPrice,
-      discountedPrice: event.womenDiscountedPrice,
-      discountPercentage: event.womenDiscountPercentage,
-    },
-    {
-      capacity: event.otherCapacity,
-      originalPrice: event.otherEntryPrice,
-      discountedPrice: event.otherDiscountedPrice,
-      discountPercentage: event.otherDiscountPercentage,
-    },
-    {
-      capacity: event.coupleCapacity,
-      originalPrice: event.coupleEntryPrice,
-      discountedPrice: event.coupleDiscountedPrice,
-      discountPercentage: event.coupleDiscountPercentage,
-    },
-  ]
-    .filter(
-      (ticket) =>
-        (ticket.capacity ?? 0) > 0 &&
-        ticket.originalPrice !== null &&
-        ticket.originalPrice >= 0,
-    )
-    .map((ticket) => {
-      const originalPrice =
-        ticket.originalPrice ?? 0;
-
-      const discountPercentage =
-        ticket.discountPercentage ?? 0;
-
-      const price =
-        discountPercentage > 0 &&
-        ticket.discountedPrice !== null
-          ? ticket.discountedPrice
-          : originalPrice;
-
-      return {
-        price,
-        originalPrice,
-        discountPercentage,
-      };
-    })
-    .sort((a, b) => a.price - b.price);
-
-  return tickets[0] ?? null;
-};
-
-// ==========================================
 // MAP GETAWAY CARD
 // ==========================================
 
@@ -139,7 +76,6 @@ export const mapWeekendGetaway = (
   const timezone =
     event.timezone || "Asia/Kolkata";
 
-  const pricing = getGetawayPricing(event);
 
   const startDate = formatDate(
     event.startDateTime,
@@ -293,13 +229,7 @@ const route: string[] = [
 
     // PRICING
 
-    price: pricing?.price ?? null,
-
-    originalPrice:
-      pricing?.originalPrice ?? null,
-
-    discountPercentage:
-      pricing?.discountPercentage ?? 0,
+    ticketPricing: event,
 
     priceType: event.priceType,
 

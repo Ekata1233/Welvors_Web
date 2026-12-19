@@ -1,3 +1,4 @@
+import { EventPricingProvider } from "@/features/events/utils/EventPricingProvider";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import Header from "@/components/layout/Header";
@@ -27,7 +28,7 @@ export default function RootLayout({
         <Header />
 
         <main className="flex-1">
-          {children}
+          <EventPricingProvider>{children}</EventPricingProvider>
         </main>
 
         <Footer />

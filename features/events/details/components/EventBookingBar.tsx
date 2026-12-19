@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useEventPricing } from "@/features/events/utils/EventPricingProvider";
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -63,18 +63,14 @@ export default function EventBookingBar({
     );
 
   // ====================================================
-  // STEP 3 - CALCULATE STARTING PRICE
+  // STEP 3 - DISPLAY TICKET PRICE
   // ====================================================
 
-  const startingPrice =
-    availablePrices.length > 0
-      ? Math.min(...availablePrices)
-      : null;
-
+  const display = useEventPricing(event);
   const formattedPrice =
-    startingPrice !== null
+    display.price !== null
       ? formatEventCurrency(
-          startingPrice,
+          display.price,
           pricing.currency,
         )
       : "Price unavailable";
@@ -83,7 +79,7 @@ const isTicketBooked = event.isTicketBooked === true;
 
 const isBookingAvailable =
   isTicketBooked ||
-  (startingPrice !== null &&
+  (availablePrices.length > 0 &&
     event.status === "PUBLISHED");
 
   // ====================================================
@@ -145,11 +141,10 @@ const handleJoinEvent = () => {
 
         <div className="min-w-[95px] shrink-0 sm:min-w-[115px]">
 
-          {availablePrices.length > 1 &&
-            new Set(availablePrices).size > 1 && (
+          {display.price !== null && (display.isFallback || new Set(availablePrices).size > 1) && (
               <p className="text-[10px] leading-[14px] font-semibold text-[#908B85] sm:text-[11px]">
 
-                Starting from
+                {display.isFallback ? "Reference price" : "Ticket price"}
 
               </p>
             )}

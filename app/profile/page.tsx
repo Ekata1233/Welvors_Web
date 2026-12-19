@@ -130,6 +130,9 @@ export default function ProfilePage() {
 
   if (!user) return null;
 
+  const email = user.email?.trim();
+  const phoneNumber = user.phoneNumber?.trim();
+
   const fields = [
     {
       label: "Full Name",
@@ -138,12 +141,12 @@ export default function ProfilePage() {
     },
     {
       label: "Email Address",
-      value: user.email,
+      value: email,
       icon: Mail,
     },
     {
-      label: "Mobile Number",
-      value: user.phoneNumber,
+      label: "Phone Number",
+      value: phoneNumber,
       icon: Phone,
     },
     {
@@ -195,9 +198,16 @@ export default function ProfilePage() {
                   {user.fullName || "Welvors User"}
                 </h1>
 
-                <p className="mt-1 break-all text-[13px] text-[#85776f]">
-                  {user.email || "No email provided"}
-                </p>
+                {email && (
+                  <p className="mt-1 break-all text-[13px] text-[#85776f]">
+                    {email}
+                  </p>
+                )}
+                {phoneNumber && (
+                  <p className="mt-1 break-all text-[13px] text-[#85776f]">
+                    {phoneNumber}
+                  </p>
+                )}
 
                 {user.basicInfoCompleted && (
                   <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-[#D0476B]">
@@ -225,7 +235,7 @@ export default function ProfilePage() {
                 return (
                   <div
                     key={field.label}
-                    className="rounded-[15px] border border-[#eee7e3] bg-[#fffdfc] p-4"
+                    className="min-w-0 rounded-[15px] border border-[#eee7e3] bg-[#fffdfc] p-4"
                   >
                     <div className="flex items-center gap-2">
                       <Icon

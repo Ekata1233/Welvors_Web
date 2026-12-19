@@ -1,4 +1,3 @@
-import type { NearbyEvent } from "../types/event.types";
 import type { NearbyEventApiItem } from "../types/nearby-event.types";
 
 // ==========================================
@@ -35,67 +34,6 @@ const formatTime = (
 };
 
 // ==========================================
-// GET AVAILABLE TICKET PRICING
-// ==========================================
-
-const getEventPricing = (
-  event: NearbyEventApiItem,
-) => {
-  const ticketPrices = [
-    {
-      capacity: event.menCapacity,
-      price: event.menEntryPrice,
-      discountedPrice: event.menDiscountedPrice,
-      discount: event.menDiscountPercentage,
-    },
-    {
-      capacity: event.womenCapacity,
-      price: event.womenEntryPrice,
-      discountedPrice: event.womenDiscountedPrice,
-      discount: event.womenDiscountPercentage,
-    },
-    {
-      capacity: event.otherCapacity,
-      price: event.otherEntryPrice,
-      discountedPrice: event.otherDiscountedPrice,
-      discount: event.otherDiscountPercentage,
-    },
-    {
-      capacity: event.coupleCapacity,
-      price: event.coupleEntryPrice,
-      discountedPrice: event.coupleDiscountedPrice,
-      discount: event.coupleDiscountPercentage,
-    },
-  ]
-    .filter(
-      (ticket) =>
-        (ticket.capacity ?? 0) > 0 &&
-        ticket.price !== null &&
-        ticket.price >= 0,
-    )
-    .map((ticket) => {
-      const originalPrice = ticket.price ?? 0;
-
-      const discount = ticket.discount ?? 0;
-
-      const finalPrice =
-        discount > 0 &&
-        ticket.discountedPrice !== null
-          ? ticket.discountedPrice
-          : originalPrice;
-
-      return {
-        price: finalPrice,
-        originalPrice,
-        discount,
-      };
-    })
-    .sort((a, b) => a.price - b.price);
-
-  return ticketPrices[0] ?? null;
-};
-
-// ==========================================
 // MAP NEARBY EVENT CARD
 // ==========================================
 
@@ -105,7 +43,6 @@ export const mapNearbyEvent = (
   const timezone =
     event.timezone || "Asia/Kolkata";
 
-  const pricing = getEventPricing(event);
 
   const isMultiDay =
     event.eventDurationType === "MULTI_DAY";
@@ -217,11 +154,7 @@ distance: event.distanceFromCity
 
     // ================= PRICING =================
 
-    price: pricing?.price ?? null,
-
-    originalPrice: pricing?.originalPrice ?? null,
-
-    discount: pricing?.discount ?? 0,
+    ticketPricing: event,
 
     // ================= RATING AND LIKES =================
 
@@ -271,7 +204,6 @@ transportDetails,
 
 guestDetails,
 
-discountPercentage: pricing?.discount ?? 0,
   };
 };
 

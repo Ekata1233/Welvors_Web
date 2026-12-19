@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useEventPricing } from "@/features/events/utils/EventPricingProvider";
 import { useState } from "react";
 import { Heart } from "lucide-react";
 import Link from "next/link";
@@ -14,14 +14,15 @@ type TrendingEventCardProps = {
 export default function TrendingEventCard({
   event,
 }: TrendingEventCardProps) {
+  const pricing = useEventPricing(event.ticketPricing);
   const [isFavourite, setIsFavourite] = useState(
     event.isFavourite ?? false
   );
 
   const hasDiscount =
-    event.price !== null &&
-    event.originalPrice !== null &&
-    event.originalPrice > event.price;
+    pricing.price !== null &&
+    pricing.originalPrice !== null &&
+    pricing.originalPrice > pricing.price;
 
   return (
     <article className="group relative aspect-[5/6] w-full min-w-0 overflow-hidden rounded-[24px] bg-[#202020] shadow-[0_12px_30px_rgba(0,0,0,0.10)] xl:aspect-square xl:rounded-[32px]">
@@ -120,33 +121,33 @@ export default function TrendingEventCard({
         {/* Price and Availability */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-1 gap-y-2 xl:mt-[18px] xl:gap-2">
 
-          {/* Women Price Section */}
+          {/* Ticket Price */}
           <div>
 
             <p className="mb-1 text-[10px] text-white/70">
-              Women&apos;s price
+              {pricing.isFallback ? "Reference price" : pricing.category === "couple" ? "Per couple" : "Per person"}
             </p>
 
             <div className="flex items-center gap-[5px] xl:gap-[7px]">
 
               {/* Discounted Price */}
               <span className="text-[18px] leading-none font-bold whitespace-nowrap xl:text-[23px]">
-                {event.price !== null
-                  ? `₹${event.price.toLocaleString("en-IN")}`
+                {pricing.price !== null
+                  ? `₹${pricing.price.toLocaleString("en-IN")}`
                   : "Price TBA"}
               </span>
 
               {/* Original Price */}
-              {hasDiscount && event.originalPrice !== null && (
+              {hasDiscount && pricing.originalPrice !== null && (
                 <span className="text-[11px] font-semibold whitespace-nowrap text-white/65 line-through xl:text-[14px]">
-                  ₹{event.originalPrice.toLocaleString("en-IN")}
+                  ₹{pricing.originalPrice.toLocaleString("en-IN")}
                 </span>
               )}
 
               {/* Discount Badge */}
-              {hasDiscount && event.discountPercentage > 0 && (
+              {hasDiscount && pricing.discountPercentage > 0 && (
                 <span className="inline-flex h-[18px] items-center justify-center rounded-full bg-[#28AD6D] px-[6px] text-[10px] leading-none font-bold whitespace-nowrap xl:h-[22px] xl:px-2 xl:text-[12px]">
-                  {event.discountPercentage}% OFF
+                  {pricing.discountPercentage}% OFF
                 </span>
               )}
 

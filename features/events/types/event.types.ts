@@ -1,3 +1,5 @@
+import type { EventPricing } from "../utils/preferredPricing";
+
 export type EventFilters = {
   when: string;
   budget: string;
@@ -58,9 +60,7 @@ export interface TrendingEvent {
   location: string;
   category: string;
   categoryId: string | null;
-  price: number | null;
-  originalPrice: number | null;
-  discountPercentage: number;
+  ticketPricing: EventPricing;
   spotsLeft: number | null;
   availabilityLabel?: string;
   isFavourite?: boolean;

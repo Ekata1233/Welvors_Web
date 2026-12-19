@@ -1,18 +1,20 @@
 "use client";
 
+import { useEventPricing } from "@/features/events/utils/EventPricingProvider";
 import { useState } from "react";
 import { Heart, CalendarDays } from "lucide-react";
 import Link from "next/link";
 
-import type { NearbyEvent } from "../types/event.types";
+import type { NearbyEventCardData } from "../utils/nearby-event.mapper";
 
 type EventCardProps = {
-  event: NearbyEvent;
+  event: NearbyEventCardData;
 };
 
 export default function EventCard({
   event,
 }: EventCardProps) {
+  const pricing = useEventPricing(event.ticketPricing);
   const [isFavourite, setIsFavourite] = useState(
     event.isFavourite ?? false
   );
@@ -169,26 +171,26 @@ export default function EventCard({
 
             {/* Current Price */}
             <span className="text-[18px] leading-[23px] font-bold whitespace-nowrap text-[#202020] xl:text-[19px]">
-              ₹{event.price.toLocaleString("en-IN")}
+              {pricing.price === null ? "Price TBA" : `₹${pricing.price.toLocaleString("en-IN")}`}
             </span>
 
             {/* Original Price */}
-            {event.originalPrice > event.price && (
+            {pricing.originalPrice !== null && pricing.price !== null && pricing.originalPrice > pricing.price && (
               <span className="text-[12px] font-semibold whitespace-nowrap text-[#908B85] line-through">
-                ₹{event.originalPrice.toLocaleString("en-IN")}
+                ₹{pricing.originalPrice.toLocaleString("en-IN")}
               </span>
             )}
 
             {/* Discount Badge */}
-            {event.discountPercentage > 0 && (
+            {pricing.discountPercentage > 0 && (
               <span className="inline-flex h-[20px] items-center rounded-full bg-[#E4F6ED] px-[7px] text-[11px] leading-none font-bold whitespace-nowrap text-[#16AE68]">
-                {event.discountPercentage}% OFF
+                {pricing.discountPercentage}% OFF
               </span>
             )}
 
             {/* Per Person */}
             <span className="text-[12px] font-medium whitespace-nowrap text-[#908B85]">
-              / person
+              {pricing.isFallback ? "Reference price" : pricing.category === "couple" ? "/ couple" : "/ person"}
             </span>
 
           </div>

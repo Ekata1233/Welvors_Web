@@ -1,6 +1,6 @@
-
 "use client";
 
+import { useEventPricing } from "@/features/events/utils/EventPricingProvider";
 import Link from "next/link";
 
 import {
@@ -23,7 +23,6 @@ import {
   formatCategoryTime,
   getCategoryEventDateLabel,
   getCategoryEventDuration,
-  getCategoryEventPrice,
   getCategoryEventRoute,
   getCategoryEventUrl,
 } from "../utils/categoryEvents.utils";
@@ -37,7 +36,7 @@ export default function CategoryEventCard({
   event,
   onToggleLike,
 }: CategoryEventCardProps) {
-  const price = getCategoryEventPrice(event);
+  const price = useEventPricing(event);
 
   const route = getCategoryEventRoute(event);
 
@@ -374,7 +373,7 @@ export default function CategoryEventCard({
 
             {price.price !== null && (
               <span className="text-[12px] font-medium text-[#908B85]">
-                {event.priceType === "PER_PERSON"
+                {price.isFallback ? "Reference price" : event.priceType === "PER_PERSON"
                   ? "/ person"
                   : event.priceType === "PER_COUPLE"
                     ? "/ couple"

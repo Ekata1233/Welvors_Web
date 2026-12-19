@@ -1,7 +1,6 @@
 
 import type {
   CategoryEventItem,
-  CategoryEventPrice,
 } from "../types/categoryEvents.types";
 
 // ==========================================
@@ -112,95 +111,6 @@ export const getCategoryEventDuration = (
   }
 
   return `${Number(duration.toFixed(1))} hrs`;
-};
-
-// ==========================================
-// GET STARTING PRICE AND DISCOUNT
-// ==========================================
-
-export const getCategoryEventPrice = (
-  event: CategoryEventItem
-): CategoryEventPrice => {
-  const options = [
-    {
-      capacity: event.menCapacity,
-      original: event.menEntryPrice,
-      discounted: event.menDiscountedPrice,
-      discount: event.menDiscountPercentage,
-    },
-    {
-      capacity: event.womenCapacity,
-      original: event.womenEntryPrice,
-      discounted: event.womenDiscountedPrice,
-      discount: event.womenDiscountPercentage,
-    },
-    {
-      capacity: event.otherCapacity,
-      original: event.otherEntryPrice,
-      discounted: event.otherDiscountedPrice,
-      discount: event.otherDiscountPercentage,
-    },
-    {
-      capacity: event.coupleCapacity,
-      original: event.coupleEntryPrice,
-      discounted: event.coupleDiscountedPrice,
-      discount: event.coupleDiscountPercentage,
-    },
-  ];
-
-  const validOptions = options
-    .filter(
-      (option) =>
-        (option.capacity ?? 0) > 0 &&
-        option.original !== null &&
-        option.original >= 0
-    )
-    .map((option) => {
-      const originalPrice = option.original as number;
-
-      const hasDiscount =
-        (option.discount ?? 0) > 0 &&
-        option.discounted !== null &&
-        option.discounted >= 0 &&
-        option.discounted < originalPrice;
-
-      return {
-        price: hasDiscount
-          ? (option.discounted as number)
-          : originalPrice,
-
-        originalPrice,
-
-        discountPercentage: hasDiscount
-          ? option.discount ?? 0
-          : 0,
-      };
-    })
-    .sort((a, b) => a.price - b.price);
-
-  const lowestPrice = validOptions[0];
-
-  const startingPrice =
-    typeof event.startingPrice === "number" &&
-    event.startingPrice >= 0
-      ? event.startingPrice
-      : lowestPrice?.price ?? null;
-
-  const matchingOption = validOptions.find(
-    (option) => option.price === startingPrice
-  );
-
-  return {
-    price: startingPrice,
-
-    originalPrice:
-      matchingOption?.discountPercentage
-        ? matchingOption.originalPrice
-        : null,
-
-    discountPercentage:
-      matchingOption?.discountPercentage ?? 0,
-  };
 };
 
 // ==========================================

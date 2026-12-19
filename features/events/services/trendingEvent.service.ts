@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 import { getToken } from "@/features/login/services/login.service";
@@ -189,33 +188,6 @@ const formatEventLocation = (
 };
 
 /* -------------------------------------------------------------------------- */
-/*                              WOMEN PRICING                                 */
-/* -------------------------------------------------------------------------- */
-
-const getWomenPricing = (
-  event: TrendingEventApiItem
-) => {
-  const originalPrice = event.womenEntryPrice ?? null;
-
-  const price =
-    event.womenDiscountedPrice ??
-    event.womenEntryPrice ??
-    null;
-
-  const discountPercentage =
-    price !== null &&
-    originalPrice !== null &&
-    price < originalPrice
-      ? event.womenDiscountPercentage ?? 0
-      : 0;
-
-  return {
-    price,
-    originalPrice,
-    discountPercentage,
-  };
-};
-
 /* -------------------------------------------------------------------------- */
 /*                        MAP API EVENT TO CARD DATA                          */
 /* -------------------------------------------------------------------------- */
@@ -225,7 +197,6 @@ const mapTrendingEvent = (
 ): TrendingEvent => {
   const timezone = event.timezone || "Asia/Kolkata";
 
-  const pricing = getWomenPricing(event);
 
   return {
     // Actual database event ID
@@ -258,12 +229,7 @@ const mapTrendingEvent = (
 
     categoryId: event.category?.id ?? null,
 
-    // Women pricing only
-    price: pricing.price,
-
-    originalPrice: pricing.originalPrice,
-
-    discountPercentage: pricing.discountPercentage,
+    ticketPricing: event,
 
     // Do not use totalCapacity as remaining availability
     spotsLeft: event.spotsLeft ?? null,

@@ -21,6 +21,7 @@ const USER_KEY = "welvors_user";
 export const AUTH_EVENT = "welvors-auth-change";
 
 export interface AuthUser {
+  gender?: string | null;
   fullName: string;
   email?: string;
 }
@@ -237,12 +238,17 @@ export const verifyLoginOtp = async (
   }
 
   // Save the authenticated session.
+  const user = data.data?.user;
   saveToken(token);
+  saveAuthUser({
+    fullName: user?.full_name ?? "",
+    email: user?.email ?? undefined,
+    gender: user?.gender ?? null,
+  });
 
   // Validate the account and populate the signed-in user details.
   await getUserDetails();
 
-  const user = data.data?.user;
   const isExistingUser =
     user?.next_step === "INTERESTED_IN" ||
     user?.next_step === "COMPLETED" ||
@@ -257,7 +263,21 @@ export const verifyLoginOtp = async (
 /* FETCH USER DETAILS                                                         */
 /* -------------------------------------------------------------------------- */
 
-export const getUserDetails = async (): Promise<UserDetails> => {
+let pendingProfile: { token: string; request: Promise<UserDetails> } | null = null;
+
+export const getUserDetails = (): Promise<UserDetails> => {
+  const token = getToken();
+  if (!token) return Promise.reject(new Error("Please login again."));
+  if (pendingProfile?.token === token) return pendingProfile.request;
+
+  const request = fetchUserDetails().finally(() => {
+    if (pendingProfile?.request === request) pendingProfile = null;
+  });
+  pendingProfile = { token, request };
+  return request;
+};
+
+const fetchUserDetails = async (): Promise<UserDetails> => {
   const token = getToken();
   const userId = getLoggedInUserId();
 
@@ -288,7 +308,7 @@ export const getUserDetails = async (): Promise<UserDetails> => {
   const birthDate = raw.birth_date ?? raw.birthDate ?? null;
   const height =
     raw.height == null ? null : Number(raw.height);
-  const gender = raw.gender ?? null;
+  const gender = raw.gender === undefined ? getAuthUser()?.gender ?? null : raw.gender;
   const genderOption =
     raw.gender_option ?? raw.genderOption ?? null;
 
@@ -330,7 +350,10 @@ export const getUserDetails = async (): Promise<UserDetails> => {
     throw new Error("Your account is not active.");
   }
 
+  if (token !== getToken()) throw new Error("Session changed.");
+
   saveAuthUser({
+    gender: user.gender,
     fullName: user.fullName,
     email: user.email ?? undefined,
   });
@@ -372,7 +395,10 @@ export const updateBasicInfo = async (
     email?: string;
   };
 
+  if (token !== getToken()) throw new Error("Session changed.");
+
   saveAuthUser({
+    gender: payload.gender,
     fullName: saved.full_name ?? payload.fullName,
     email: saved.email ?? payload.email,
   });

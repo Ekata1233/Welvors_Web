@@ -1,3 +1,6 @@
+"use client";
+
+import { useEventPricing } from "@/features/events/utils/EventPricingProvider";
 import Link from "next/link";
 
 import type {
@@ -11,6 +14,7 @@ type RecommendedEventCardProps = {
 export default function RecommendedEventCard({
   event,
 }: RecommendedEventCardProps) {
+  const { price } = useEventPricing({ startingPrice: event.price, ...event });
   return (
     <Link
       href={`/events/${event.id}`}
@@ -80,7 +84,7 @@ export default function RecommendedEventCard({
 
         <p className="mt-[7px] text-[15px] leading-[21px] font-bold text-[#F34873] sm:text-[16px]">
 
-          ₹{event.price.toLocaleString("en-IN")}
+          {price === null ? "Price TBA" : `₹${price.toLocaleString("en-IN")}`}
 
         </p>
 

@@ -1,4 +1,6 @@
+"use client";
 
+import { useEventPricing } from "@/features/events/utils/EventPricingProvider";
 import Link from "next/link";
 
 import {
@@ -31,7 +33,10 @@ export default function OrganizerTripCard({
   const isMultiDay =
     trip.eventDurationType === "MULTI_DAY";
 
-  const pricing = trip.pricing;
+  const display = useEventPricing({ ...trip, ...trip.pricing });
+  const pricing = display.category
+    ? { ...trip.pricing, ...display, priceLabel: display.isFallback ? "Reference price" : "Ticket price" }
+    : trip.pricing;
 
   const availability = trip.availability;
 
