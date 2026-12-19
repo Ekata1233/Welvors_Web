@@ -14,6 +14,7 @@ export const getNearbyEvents = async (
   limit = 20,
   signal?: AbortSignal,
   city?: string,
+  search?: string,
 ) => {
   const response =
     await axios.get<NearbyEventsApiResponse>(
@@ -21,6 +22,7 @@ export const getNearbyEvents = async (
       {
         params: {
           city,
+          search: search || undefined,
           type: "weekend",
           page,
           limit,

@@ -283,6 +283,7 @@ export const getTrendingEvents = async (
   limit: number = 20,
   signal?: AbortSignal,
   city?: string,
+  search?: string,
 ): Promise<TrendingEvent[]> => {
   const token = getToken();
 
@@ -292,6 +293,7 @@ export const getTrendingEvents = async (
   {
     params: {
       city,
+      search: search || undefined,
       page,
       limit,
       type: "trending",

@@ -1,6 +1,4 @@
-"use client";
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   MapPin,
   ChevronDown,
@@ -21,10 +19,16 @@ import type { EventFilters } from "../types/event.types";
 import Link from "next/link";
 import { useMyTicketsCount } from "../my-tickets/hooks/useMyTicketsCount";
 
-export default function EventSearch() {
+export default function EventSearch({ onSearch }: { onSearch: (value: string) => void }) {
   // Search state
   const [search, setSearch] = useState("");
-const myTicketsCount = useMyTicketsCount();
+  const myTicketsCount = useMyTicketsCount();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => onSearch(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search, onSearch]);
+
   // Filter state
   const [isFilterOpen, setIsFilterOpen] =
     useState(false);

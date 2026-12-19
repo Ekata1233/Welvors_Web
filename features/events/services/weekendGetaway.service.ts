@@ -15,6 +15,7 @@ export const getWeekendGetaways = async (
   limit = 20,
   signal?: AbortSignal,
   city?: string,
+  search?: string,
 ): Promise<NearbyEventApiItem[]> => {
  const response =
   await axios.get<NearbyEventsApiResponse>(
@@ -22,6 +23,7 @@ export const getWeekendGetaways = async (
     {
       params: {
         city,
+        search: search || undefined,
         page,
         limit,
         type: "trending",

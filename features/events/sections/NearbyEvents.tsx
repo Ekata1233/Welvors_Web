@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEventSearch } from "./EventSearchProvider";
 import { useEventCity } from "../hooks/useEventCity";
 import { useEffect, useState } from "react";
 
@@ -16,6 +17,7 @@ import { ChevronDown } from "lucide-react";
 
 export default function NearbyEvents() {
   const city = useEventCity();
+  const search = useEventSearch();
   const [events, setEvents] = useState<
     NearbyEventCardData[]
   >([]);
@@ -52,6 +54,7 @@ const visibleEvents = showAll
           20,
           controller.signal,
           city,
+          search,
         );
 
         if (controller.signal.aborted) {
@@ -91,7 +94,7 @@ const visibleEvents = showAll
     return () => {
       controller.abort();
     };
-  }, [city]);
+  }, [city, search]);
 
   // ==========================================
   // HIDE SECTION WHEN NO EVENTS

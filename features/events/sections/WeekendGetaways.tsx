@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEventSearch } from "./EventSearchProvider";
 import { useEventCity } from "../hooks/useEventCity";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -21,6 +22,7 @@ const INITIAL_EVENT_LIMIT = 6;
 
 export default function WeekendGetaways() {
   const city = useEventCity();
+  const search = useEventSearch();
   const [getaways, setGetaways] = useState<
     WeekendGetawayCardData[]
   >([]);
@@ -50,6 +52,7 @@ export default function WeekendGetaways() {
           20,
           controller.signal,
           city,
+          search,
         );
 
         if (controller.signal.aborted) return;
@@ -113,7 +116,7 @@ export default function WeekendGetaways() {
     return () => {
       controller.abort();
     };
-  }, [city, retryCount]);
+  }, [city, search, retryCount]);
 
   // ==========================================
   // VISIBLE GETAWAYS
