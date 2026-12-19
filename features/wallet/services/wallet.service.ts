@@ -1,5 +1,7 @@
-import axios from "axios";
+import { createSessionApi } from "@/lib/sessionApi";
 import { getApiBaseUrl } from "@/lib/api";
+
+const walletApi = createSessionApi();
 
 export type WalletFilter = "ALL" | "IN" | "OUT";
 
@@ -50,7 +52,7 @@ export interface WalletApiResponse {
 }
 
 export async function purchasePackageWithWallet(priceId: string, token: string) {
-  const { data } = await axios.post<{ success?: boolean; message?: string }>(
+  const { data } = await walletApi.post<{ success?: boolean; message?: string }>(
     `${getApiBaseUrl()}/user/package/wallet/purchase`,
     { priceId, paymentMethod: "WALLET" },
     {
@@ -70,7 +72,7 @@ export const getMyWallet = async (
   token: string,
   filter: WalletFilter = "ALL"
 ): Promise<WalletData> => {
-  const response = await axios.get<WalletApiResponse>(
+  const response = await walletApi.get<WalletApiResponse>(
     `${getApiBaseUrl()}/user/my-wallet`,
     {
       headers: {

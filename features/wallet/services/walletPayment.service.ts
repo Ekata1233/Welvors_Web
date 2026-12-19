@@ -1,4 +1,4 @@
-import axios from "axios";
+import { createSessionApi } from "@/lib/sessionApi";
 import { getApiBaseUrl } from "@/lib/api";
 
 /* -------------------------------------------------------------------------- */
@@ -52,7 +52,7 @@ export interface VerifyWalletPaymentResponse {
 /*                                API CLIENT                                  */
 /* -------------------------------------------------------------------------- */
 
-const walletApi = axios.create({
+const walletApi = createSessionApi({
   baseURL: getApiBaseUrl(),
   headers: {
     "Content-Type": "application/json",

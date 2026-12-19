@@ -1,5 +1,14 @@
 
 import axios from "axios";
+import {
+  clearSession,
+  createSessionApi,
+  getToken,
+  notifyAuthChange,
+  TOKEN_KEY,
+  USER_KEY,
+} from "@/lib/sessionApi";
+export { AUTH_EVENT, getToken } from "@/lib/sessionApi";
 import { getApiBaseUrl } from "@/lib/api";
 
 import type {
@@ -10,15 +19,10 @@ import type {
   BasicInfoPayload,
 } from "../types/login.types";
 
-const api = axios.create({
+const api = createSessionApi({
   baseURL: getApiBaseUrl(),
   timeout: 15000,
 });
-
-const TOKEN_KEY = "welvors_access_token";
-const USER_KEY = "welvors_user";
-
-export const AUTH_EVENT = "welvors-auth-change";
 
 export interface AuthUser {
   fullName: string;
@@ -44,21 +48,9 @@ export interface VerifyLoginResult {
   isExistingUser: boolean;
 }
 
-const notifyAuthChange = () => {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new Event(AUTH_EVENT));
-  }
-};
-
 /* -------------------------------------------------------------------------- */
 /* TOKEN                                                                      */
 /* -------------------------------------------------------------------------- */
-
-export const getToken = (): string | null => {
-  if (typeof window === "undefined") return null;
-
-  return sessionStorage.getItem(TOKEN_KEY);
-};
 
 export const saveToken = (token: string) => {
   if (typeof window === "undefined") return;
@@ -161,14 +153,7 @@ export const logoutUser = async () => {
   if (typeof window === "undefined") return;
 
   const token = getToken();
-
-  sessionStorage.removeItem(TOKEN_KEY);
-  sessionStorage.removeItem(USER_KEY);
-
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-
-  notifyAuthChange();
+  clearSession();
 
   if (!token) return;
 
