@@ -1,5 +1,6 @@
 
 import axios from "axios";
+import { createSessionApi } from "@/lib/sessionApi";
 
 import {
   getToken,
@@ -21,7 +22,7 @@ const API_BASE_URL = (
   "https://dev-api.welvors.com/api"
 ).replace(/\/+$/, "");
 
-const paymentApi = axios.create({
+const paymentApi = createSessionApi({
 
   baseURL: API_BASE_URL,
 

@@ -237,7 +237,7 @@ export default function EventHero({
 
             {/* More Options */}
 
-            <div
+            {/* <div
               ref={menuRef}
               className="relative"
             >
@@ -279,7 +279,7 @@ export default function EventHero({
 
                 </div>
               )}
-            </div>
+            </div> */}
 
           </div>
 

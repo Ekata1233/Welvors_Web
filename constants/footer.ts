@@ -4,10 +4,10 @@ export const DOWNLOAD_LINKS = [
     label: "Google Play",
     href: "https://play.google.com/store/apps/details?id=com.infynod.welvors",
   },
-  {
-    label: "App Store",
-    href: "/#download",
-  },
+  // {
+  //   label: "App Store",
+  //   href: "/#download",
+  // },
 ];
 
 export const COMPANY_LINKS = [
@@ -41,16 +41,16 @@ export const SOCIAL_LINKS = [
   {
     label: "IG",
     name: "Instagram",
-    href: "",
+    href: "https://www.instagram.com/welvors__official?knvt=MXN5bzA0Y2g1emoxMg==",
   },
   {
     label: "FB",
     name: "Facebook",
-    href: "",
+    href: "https://www.facebook.com/profile.php?id=61595073876980&sk=about",
   },
   {
     label: "IN",
     name: "LinkedIn",
-    href: "",
+    href: "https://www.linkedin.com/company/welvors-dating/",
   },
 ];

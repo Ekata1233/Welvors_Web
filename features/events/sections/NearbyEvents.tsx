@@ -134,7 +134,7 @@ const visibleEvents = showAll
       {/* Loading State */}
 
       {isLoading && (
-        <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-flow-col auto-cols-[90%] gap-[18px] overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start sm:auto-cols-[65%] md:auto-cols-[46%] lg:auto-cols-[calc((100%_-_54px)/3.05)]">
 
           {Array.from(
             { length: 3 },
@@ -185,7 +185,7 @@ const visibleEvents = showAll
 
 {!isLoading && !error && (
   <>
-    <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-flow-col auto-cols-[90%] gap-[18px] overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start sm:auto-cols-[65%] md:auto-cols-[46%] lg:auto-cols-[calc((100%_-_54px)/3.05)]">
 
       {visibleEvents.map((event) => (
         <EventCard

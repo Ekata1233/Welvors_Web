@@ -331,7 +331,7 @@ export default function AddMoneyModal({
               htmlFor="wallet-amount"
               className="mt-6 block text-[12px] font-bold text-[#514844]"
             >
-              Enter amount
+              Selected amount
             </label>
 
             <div className="mt-2 flex items-center rounded-[13px] border border-[#e9e1dc] px-4">
@@ -341,17 +341,11 @@ export default function AddMoneyModal({
 
               <input
                 id="wallet-amount"
-                type="number"
-                min="1"
-                step="1"
+                type="text"
+                readOnly
                 value={amount}
                 disabled={loading}
-                onChange={(event) => {
-                  setAmount(event.target.value);
-                  setError("");
-                }}
                 className="h-[52px] w-full bg-transparent px-3 text-[20px] font-bold text-[#302929] outline-none"
-                placeholder="Enter amount"
               />
             </div>
 

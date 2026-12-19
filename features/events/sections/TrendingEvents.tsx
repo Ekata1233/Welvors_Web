@@ -173,10 +173,7 @@ export default function TrendingEvents() {
               [scrollbar-width:none]
               [&::-webkit-scrollbar]:hidden
               sm:auto-cols-[48%]
-              xl:grid-flow-row
-              xl:grid-cols-3
-              xl:overflow-visible
-              xl:snap-none
+              lg:auto-cols-[calc((100%_-_3rem)/3.05)]
             "
           >
 

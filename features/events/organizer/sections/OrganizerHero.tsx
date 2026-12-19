@@ -200,7 +200,7 @@ export default function OrganizerHero({
 
           {/* ================= FOLLOW & MESSAGE ================= */}
 
-          {actions && (
+          {/* {actions && (
             <div className="grid w-full shrink-0 grid-cols-2 gap-3 lg:w-[340px] xl:w-[380px]">
 
               {requiresLogin ? (
@@ -261,7 +261,7 @@ export default function OrganizerHero({
               )}
 
             </div>
-          )}
+          )} */}
 
         </div>
 
