@@ -14,12 +14,14 @@ export const getWeekendGetaways = async (
   page = 1,
   limit = 20,
   signal?: AbortSignal,
+  city?: string,
 ): Promise<NearbyEventApiItem[]> => {
  const response =
   await axios.get<NearbyEventsApiResponse>(
     `${API_BASE_URL}/users-event/events/get-all`,
     {
       params: {
+        city,
         page,
         limit,
         type: "trending",

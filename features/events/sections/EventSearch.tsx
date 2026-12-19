@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import {
   MapPin,
   ChevronDown,
@@ -9,45 +9,17 @@ import {
   ListFilter,
 } from "lucide-react";
 
+import { useEventCity, setEventCity } from "../hooks/useEventCity";
 import EventFilter from "../components/EventFilter";
 import LocationSelector from "../components/LocationSelector";
 
 import {
   DEFAULT_EVENT_FILTERS,
-  DEFAULT_EVENT_CITY,
 } from "../constants/event.constants";
 
 import type { EventFilters } from "../types/event.types";
 import Link from "next/link";
 import { useMyTicketsCount } from "../my-tickets/hooks/useMyTicketsCount";
-
-const LOCATION_STORAGE_KEY = "welvors_event_city";
-const LOCATION_CHANGE_EVENT = "welvors-location-change";
-
-function subscribeToLocation(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(LOCATION_CHANGE_EVENT, callback);
-
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(LOCATION_CHANGE_EVENT, callback);
-  };
-}
-
-function getStoredCity() {
-  try {
-    return (
-      localStorage.getItem(LOCATION_STORAGE_KEY) ||
-      DEFAULT_EVENT_CITY
-    );
-  } catch {
-    return DEFAULT_EVENT_CITY;
-  }
-}
-
-function getServerCity() {
-  return DEFAULT_EVENT_CITY;
-}
 
 export default function EventSearch() {
   // Search state
@@ -66,17 +38,7 @@ const myTicketsCount = useMyTicketsCount();
   const [isLocationOpen, setIsLocationOpen] =
     useState(false);
 
-  // Remember selected city
-  const storedCity = useSyncExternalStore(
-    subscribeToLocation,
-    getStoredCity,
-    getServerCity
-  );
-
-  const [cityOverride, setCityOverride] =
-    useState<string | null>(null);
-
-  const selectedCity = cityOverride ?? storedCity;
+  const selectedCity = useEventCity();
 
   // Apply selected filters
   const handleApplyFilters = (
@@ -90,21 +52,7 @@ const myTicketsCount = useMyTicketsCount();
 
   // Update selected location
   const handleSelectLocation = (city: string) => {
-    setCityOverride(city);
-
-    try {
-      localStorage.setItem(
-        LOCATION_STORAGE_KEY,
-        city
-      );
-
-      window.dispatchEvent(
-        new Event(LOCATION_CHANGE_EVENT)
-      );
-    } catch {
-      console.warn("Unable to save selected city.");
-    }
-
+    setEventCity(city);
     setIsLocationOpen(false);
 
     console.log("Selected city:", city);

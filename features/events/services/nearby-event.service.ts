@@ -13,12 +13,14 @@ export const getNearbyEvents = async (
   page = 1,
   limit = 20,
   signal?: AbortSignal,
+  city?: string,
 ) => {
   const response =
     await axios.get<NearbyEventsApiResponse>(
       `${API_BASE_URL}/users-event/events/get-all`,
       {
         params: {
+          city,
           type: "weekend",
           page,
           limit,
